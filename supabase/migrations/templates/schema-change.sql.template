@@ -1,0 +1,17 @@
+-- Migration: <YYYYMMDDHHMMSS>_<scope>_<action>_<subject>
+-- Purpose: <what and why in one line>
+-- Scope: <scope>
+-- Risk: LOW
+-- Backward compatible: YES
+-- Data migration: NO
+-- Requires downtime: NO
+-- Author: <team or role, no personal names>
+-- Related stage: BE-<x.y>
+-- Verification: <SQL query or reference to supabase/tests/sql/*.sql>
+-- Rollback strategy: forward-fix migration; see docs/migration/forward-fix-and-rollback.md
+
+BEGIN;
+
+-- Additive DDL here. Include GRANTs and RLS in the same migration as CREATE TABLE.
+
+COMMIT;

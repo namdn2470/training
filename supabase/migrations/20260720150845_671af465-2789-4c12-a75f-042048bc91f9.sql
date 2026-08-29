@@ -1,0 +1,3 @@
+
+ALTER TYPE public.idp_assignment_status ADD VALUE IF NOT EXISTS 'PENDING_APPROVAL' BEFORE 'IN_PROGRESS';
+ALTER TYPE public.idp_assignment_status ADD VALUE IF NOT EXISTS 'REJECTED';

@@ -1,0 +1,22 @@
+-- Migration: <YYYYMMDDHHMMSS>_security_<action>_<subject>
+-- Purpose: <policy/grant change>
+-- Scope: security
+-- Risk: MEDIUM
+-- Backward compatible: YES
+-- Data migration: NO
+-- Requires downtime: NO
+-- Author: <team>
+-- Related stage: BE-<x.y>
+-- Verification: supabase/tests/sql/policies_<subject>.sql
+-- Rollback strategy: forward-fix — restore prior policy in a new migration
+
+BEGIN;
+
+-- ALTER TABLE public.<t> ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE public.<t> FORCE  ROW LEVEL SECURITY;   -- for security-sensitive tables
+--
+-- CREATE POLICY <t>_select_authenticated_tenant
+--   ON public.<t> FOR SELECT TO authenticated
+--   USING (tenant_id = public.current_tenant_id());
+
+COMMIT;

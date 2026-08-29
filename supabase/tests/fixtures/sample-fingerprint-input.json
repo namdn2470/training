@@ -1,0 +1,30 @@
+{
+  "schemas": ["public", "auth"],
+  "tables": [
+    {
+      "schema": "public",
+      "name": "b_table",
+      "rlsEnabled": true,
+      "rlsForced": false,
+      "primaryKey": ["id"],
+      "oid": 99999,
+      "owner": "postgres",
+      "columns": [
+        { "name": "b", "type": "text", "nullable": true, "default": null },
+        { "name": "a", "type": "text", "nullable": true, "default": null }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "a_table",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [{ "name": "id", "type": "uuid", "nullable": false, "default": null }]
+    }
+  ],
+  "functions": [
+    { "schema": "public", "name": "z_fn", "securityDefiner": false, "searchPath": "public" },
+    { "schema": "public", "name": "a_fn", "securityDefiner": true, "searchPath": "public" }
+  ]
+}

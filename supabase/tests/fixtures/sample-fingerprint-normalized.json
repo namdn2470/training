@@ -1,0 +1,28 @@
+{
+  "schemas": ["public"],
+  "tables": [
+    {
+      "schema": "public",
+      "name": "a_table",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [{ "name": "id", "type": "uuid", "nullable": false, "default": null }]
+    },
+    {
+      "schema": "public",
+      "name": "b_table",
+      "rlsEnabled": true,
+      "rlsForced": false,
+      "primaryKey": ["id"],
+      "columns": [
+        { "name": "a", "type": "text", "nullable": true, "default": null },
+        { "name": "b", "type": "text", "nullable": true, "default": null }
+      ]
+    }
+  ],
+  "functions": [
+    { "schema": "public", "name": "a_fn", "securityDefiner": true, "searchPath": "public" },
+    { "schema": "public", "name": "z_fn", "securityDefiner": false, "searchPath": "public" }
+  ]
+}

@@ -1,0 +1,79 @@
+# syntax=docker/dockerfile:1.7
+# Frontend image for Hospital Training & Referral Support Management System.
+# Multi-stage build. Runs the TanStack Start server entry as a Node process.
+# NOT production-hardened — BE-0.3 skeleton only.
+
+########################################
+# 1) Dependencies
+########################################
+FROM node:20.17-bookworm-slim AS deps
+WORKDIR /app
+
+ENV CI=1 \
+    NPM_CONFIG_UPDATE_NOTIFIER=false \
+    NPM_CONFIG_FUND=false
+
+COPY package.json package-lock.json* ./
+RUN --mount=type=cache,target=/root/.npm \
+    if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; \
+    else npm install --no-audit --no-fund; fi
+
+########################################
+# 2) Build
+########################################
+FROM node:20.17-bookworm-slim AS build
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    CI=1
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Public / VITE_* build args. Do NOT accept SUPABASE_SERVICE_ROLE_KEY here.
+ARG VITE_APP_ENV=production
+ARG VITE_APP_URL
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
+ARG VITE_DATA_ADAPTER=supabase
+ENV VITE_APP_ENV=${VITE_APP_ENV} \
+    VITE_APP_URL=${VITE_APP_URL} \
+    VITE_SUPABASE_URL=${VITE_SUPABASE_URL} \
+    VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY} \
+    VITE_DATA_ADAPTER=${VITE_DATA_ADAPTER}
+
+RUN npm run build
+
+########################################
+# 3) Runtime — non-root Node server
+########################################
+FROM node:20.17-bookworm-slim AS runtime
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOST=0.0.0.0 \
+    TZ=Asia/Ho_Chi_Minh
+
+# Minimal runtime deps; wget used by container healthcheck.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends wget ca-certificates tini \
+ && rm -rf /var/lib/apt/lists/*
+
+# Copy build output + node_modules (production only).
+COPY --from=build /app/.output ./.output
+COPY --from=build /app/package.json ./package.json
+COPY --from=deps  /app/node_modules ./node_modules
+
+# Drop privileges to the built-in `node` user.
+RUN chown -R node:node /app
+USER node
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=6 \
+  CMD wget -qO- "http://127.0.0.1:${PORT}/" >/dev/null 2>&1 || exit 1
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+# TanStack Start Nitro output. Path is stable across recent versions.
+CMD ["node", ".output/server/index.mjs"]

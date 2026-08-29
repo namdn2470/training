@@ -1,0 +1,44 @@
+# SKELETON — NOT PRODUCTION READY
+# Illustrates On-Premise service boundary only.
+# Full stack: BE-0.3. Production hardening: BE-7.x.
+# No real secrets. No real domain. No real image digests.
+
+services:
+  proxy:
+    image: nginx:1.27-alpine # placeholder; pin by digest in production
+    # TLS termination, forwards to frontend + api
+    depends_on: [frontend, api, auth, storage]
+    # ports: ["443:443"]
+
+  frontend:
+    image: hospital-frontend:skeleton # built by CI in later stages
+    # serves static build of TanStack Start frontend
+
+  postgres:
+    image: postgres:15-alpine
+    # environment from env.example (POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB)
+    # volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  auth:
+    image: supabase/gotrue:skeleton # placeholder; may be substituted by Keycloak bridge
+    depends_on: [postgres]
+
+  api:
+    image: postgrest/postgrest:skeleton
+    depends_on: [postgres]
+
+  storage:
+    image: minio/minio:skeleton
+    # command: server /data --console-address ":9001"
+
+  backup:
+    image: alpine:3.20 # placeholder; real backup service in BE-7.x
+    # scheduled pg_dump + object versioning
+
+  monitoring:
+    image: alpine:3.20 # placeholder; real log/metric collector in BE-7.x
+
+
+# volumes:
+#   pgdata:
+#   storage:

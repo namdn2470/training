@@ -1,0 +1,2 @@
+ALTER TABLE public.referral_activities ADD COLUMN IF NOT EXISTS goal_id UUID REFERENCES public.referral_plan_goals(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_referral_activities_goal_id ON public.referral_activities(goal_id);

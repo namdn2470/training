@@ -1,0 +1,14 @@
+REVOKE EXECUTE ON FUNCTION public.get_background_job_registry() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_jobs(uuid,public.background_job_status,text,text,timestamptz,timestamptz,integer,integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_job_by_id(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_job_attempts(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_schedules(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_schedule_firings(uuid,integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_workers() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_worker_health() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_runtime_health() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_job_statistics(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_background_dead_letters(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_background_worker_health() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_background_runtime_health() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_background_job_statistics(uuid) TO authenticated;

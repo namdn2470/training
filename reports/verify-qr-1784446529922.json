@@ -1,0 +1,50 @@
+{
+  "baseUrl": "https://qlcdt.lovable.app",
+  "results": [
+    {
+      "code": "CERT-DEMO-20260719-A1B2C3D4",
+      "ok": false,
+      "errors": ["status expected=\"ACTIVE\" got=\"ISSUED\""],
+      "url": "https://qlcdt.lovable.app/certificate/verify/CERT-DEMO-20260719-A1B2C3D4",
+      "row": {
+        "code": "CERT-DEMO-20260719-A1B2C3D4",
+        "status": "ISSUED",
+        "issued_at": "2026-07-19T07:27:39.600667+00:00",
+        "expire_at": "2029-07-19T00:00:00+00:00",
+        "revoked_at": null,
+        "verification_hash": "9b9add99b17eca32e214194a6722845366105704e67c6bc29e3a9bf9e927d163",
+        "student_name": "Nguyễn Văn An",
+        "student_code": "HV001",
+        "class_code": "DT260701",
+        "class_name": "Lớp Hồi sức Cấp cứu Cơ bản",
+        "tenant_name": "Bệnh viện MobiFone"
+      }
+    },
+    {
+      "code": "CERT-20260719-EDE02BC1",
+      "ok": true,
+      "errors": [],
+      "url": "https://qlcdt.lovable.app/certificate/verify/CERT-20260719-EDE02BC1",
+      "row": {
+        "code": "CERT-20260719-EDE02BC1",
+        "status": "ISSUED",
+        "issued_at": "2026-07-19T07:34:30.195111+00:00",
+        "expire_at": null,
+        "revoked_at": null,
+        "verification_hash": "cf04a7c9d9f58cd44925f19444bd256bd60ba1096ee9d2f3e82156fa5119f9bd",
+        "student_name": "Nguyễn Văn An",
+        "student_code": "HV001",
+        "class_code": "UI46435",
+        "class_name": "Lớp UI Smoke Test",
+        "tenant_name": "Bệnh viện MobiFone"
+      }
+    },
+    {
+      "code": "CERT-DOES-NOT-EXIST",
+      "ok": false,
+      "errors": ["not found"],
+      "url": "https://qlcdt.lovable.app/certificate/verify/CERT-DOES-NOT-EXIST",
+      "row": null
+    }
+  ]
+}

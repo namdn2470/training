@@ -1,0 +1,601 @@
+{
+  "$schema": "./manifest.schema.json",
+  "stage": "BE-1.7 Turn B1",
+  "generatedBy": "scripts/database/migration-manifest.mjs",
+  "notes": "Pre-BE-0.4 migrations are grandfathered as released and exempt from BE-0.4 naming/header rules. BE-1.1..BE-1.5 migrations were applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. All BE-0.4 SQL lint rules still apply and SQL tests in supabase/tests/sql/ assert the invariants. Released checksums are immutable.",
+  "migrations": [
+    {
+      "filename": "20260717104140_a729c1db-972c-4ffc-98cf-f1ca76ebd37f.sql",
+      "sha256": "23a21e8e80c2089d615cda5e6e4fbfdc6081b30c71f309fd4294832f3dfdf7fe",
+      "stage": "pre-BE-0.4",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "Auth profile bootstrap migration authored before BE-0.4 governance."
+    },
+    {
+      "filename": "20260717104203_8a4f468e-0207-4d5e-b094-2cab2d92e5eb.sql",
+      "sha256": "293176c9ae7818fe28ace14c34e751367c50daf51031a709beadf0c0e9e2600e",
+      "stage": "pre-BE-0.4",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "Function EXECUTE revoke migration authored before BE-0.4 governance."
+    },
+    {
+      "filename": "20260718080610_8fabe11f-918d-4677-a281-9b8c11d6d0d8.sql",
+      "sha256": "53af891503945fd0cc702df99e15ae79bf899e68f009e16dd3862e1eccb950a5",
+      "stage": "BE-1.1",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.1 organization foundation applied via platform migration tool (UUID filename mandated by hosted environment). SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/010_organization.sql asserts the schema invariants."
+    },
+    {
+      "filename": "20260718083230_2766d8a9-d36d-45bc-8388-89c6ee85ab10.sql",
+      "sha256": "1a26e5dde131eefa8d5dcbb0b73e847f1e32c3fcc5e3202fb8e97cf1ad94eb13",
+      "stage": "BE-1.2",
+      "risk": "MEDIUM",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.2 user profile & RBAC foundation applied via platform migration tool (UUID filename mandated by hosted environment). SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/020_identity_rbac.sql asserts the schema invariants."
+    },
+    {
+      "filename": "20260718101209_a7946943-04ff-46a0-9d74-bc19690a8b57.sql",
+      "sha256": "5a92cc0508a2cad43b60ef43e6b00b1b2267730d183ee890d2af35f083f529d7",
+      "stage": "BE-1.3",
+      "risk": "HIGH",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.3 authorization runtime hardening applied via platform migration tool (UUID filename mandated by hosted environment). Adds role_grant_rules registry, trusted grant/revoke/suspend/resume RPCs with anti-escalation via can_grant_role, get_current_access_context() read model, and authorization_model_version() constant. SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/030_authorization_hardening.sql asserts the invariants."
+    },
+    {
+      "filename": "20260718112024_8eb15a84-274c-4ad6-8502-5f3d9bc2665b.sql",
+      "sha256": "a64660a55ce24b28621c3257fd33290793d19cbab1770b364b35302ba1137096",
+      "stage": "BE-1.4",
+      "risk": "HIGH",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.4 audit & security event foundation applied via platform migration tool (UUID filename mandated by hosted environment). Adds append-only audit_events with per-tenant hash chain (audit_chain_heads), redact_sensitive_json + canonicalize_audit_json, trusted append_audit_event writer, get_audit_events/get_audit_event/get_audit_statistics/verify_audit_chain read APIs, and wires RBAC trusted RPCs (grant/revoke/suspend/resume) to emit audit events. SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/040_audit_security.sql asserts the invariants."
+    },
+    {
+      "filename": "20260718134349_2925f350-2ab4-41cc-911b-4f0610a579f1.sql",
+      "sha256": "9f57a170818e41b696d33c226fdd9bf7e19663fb9b0a51017b769b35a8e719ce",
+      "stage": "BE-1.5",
+      "risk": "HIGH",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.5 transactional outbox & integration event foundation applied via platform migration tool (UUID filename mandated by hosted environment). Adds integration_event_types registry, integration_outbox_events with envelope-immutable trigger + per-aggregate sequencing + payload/event hashing, integration_delivery_attempts, integration_consumer_inbox, and integration_aggregate_sequences. Provides trusted enqueue_integration_event (SECURITY DEFINER, service_role only), leased claim/complete/fail/release dispatcher RPCs, permission-gated read RPCs, and wires role assignment RPCs (grant/revoke/suspend/resume) to emit RBAC integration events. SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/050_transactional_outbox.sql asserts the invariants."
+    },
+    {
+      "filename": "20260718155429_0e02f7f4-3f22-4ccc-8f00-374617316dbc.sql",
+      "sha256": "d8b1ab99c12b745b896da6dd882f033168cec63aba987a94bb93bd588f032df8",
+      "stage": "BE-1.6",
+      "risk": "HIGH",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6 background jobs, scheduler & worker runtime foundation applied via platform migration tool (UUID filename mandated by hosted environment). Adds background_job_types registry, background_jobs with envelope-immutable trigger + payload/job hashing, background_job_attempts, background_schedules with cron/interval/one-time + misfire/overlap policies, background_schedule_firings, background_workers with lifecycle RPCs. Provides trusted SECURITY DEFINER enqueue/claim/heartbeat/complete/fail/release/cancel RPCs, permission-gated read RPCs, seeds four platform job types (schedule.materialize, jobs.recover-stale, outbox.dispatch, audit.verify), and wires the BE-1.5 replay path via background jobs. SQL body contains full BE-0.4 header comment; naming/header lint checks are exempt but SQL-body lint rules still apply, and supabase/tests/sql/060_background_jobs.sql asserts the invariants."
+    },
+    {
+      "filename": "20260718155504_fbd69b44-8bc1-4c73-9c29-dc8c2ad83620.sql",
+      "sha256": "8c9c729eaed37739998aa3c9da4c5e36648a615c30e172a2d9cbe8ebe6329e12",
+      "stage": "BE-1.6",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6 hotfix — revokes default PUBLIC EXECUTE from newly-added SECURITY DEFINER read RPCs (get_background_*) so anonymous callers cannot invoke them; re-grants execute to authenticated for permission-gated helpers. No schema changes."
+    },
+    {
+      "filename": "20260718170728_8e1a9712-4f73-489d-91f6-72c5f51dbc86.sql",
+      "sha256": "57dcffdf408c79581a8731cd2624a15dd3374b8c42deb434d8ba778aaec7dbfa",
+      "stage": "BE-1.7 Turn A",
+      "risk": "HIGH",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 Turn A — notification platform foundation applied via platform migration tool (UUID filename mandated by hosted environment). Adds 11 notification tables, 24 SECURITY DEFINER RPCs, envelope-immutable + append-only triggers, redaction/canonicalization/rendering/URL-safety/quiet-hours helpers, IN_APP fully wired (honest DELIVERED), EMAIL/SMS/PUSH/WEBHOOK/VOICE remain PENDING or SUPPRESSED (no fake success), plus 17 permissions, 7 types, VI/EN templates. SQL body contains full BE-0.4 header comment; naming/header lint exempt but SQL-body lint rules still apply. supabase/tests/sql/070_notification_platform.sql asserts B1 invariants."
+    },
+    {
+      "filename": "20260718172345_45e18b11-1544-4254-aeec-972d1a131a4a.sql",
+      "sha256": "67f8439ddd903f84dc1d704e4bd26e85e0b4c9e9a295964f5741746c503166c6",
+      "stage": "BE-1.7 Turn B1",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 Turn B1 hotfix — additive revoke of default PUBLIC EXECUTE on notification trigger functions (notifications_enforce_immutable, notification_template_versions_enforce_immutable, notification_delivery_attempts_append_only, notification_suppressions_append_only, notification_tenant_policy_bootstrap). Not callable as regular RPCs; explicit revocation matches pattern used since BE-1.6. No schema changes. Turn A migration byte-identical."
+    },
+    {
+      "filename": "20260719010106_d39a825d-c25e-47c1-9ed0-7e075212086b.sql",
+      "sha256": "fa363b9030782c5625f3effa94d398645b8f3dd285512a50f0140eea8a5ea210",
+      "stage": "BE-1.7 Turn B4a",
+      "risk": "MEDIUM",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 Turn B4a — additive delivery lifecycle RPCs (notification_deliveries_claim, notification_delivery_extend_lease, notification_delivery_start_attempt, notification_delivery_complete_attempt, notifications_expire_due). No schema changes. All SECURITY DEFINER, PUBLIC execute revoked, granted only to service_role for background workers. UUID filename mandated by hosted migration tool; SQL body carries the full BE-0.4 header; naming/header lint exempt, SQL-body lint rules still apply."
+    },
+    {
+      "filename": "20260719012308_integration_alter_delivery_search_path.sql",
+      "sha256": "8651721507ea7917aff6ff703755dd44d482338ccbaf283fe8347d0a83b67029",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719013308_integration_alter_event_consumer_lifecycle.sql",
+      "sha256": "a3b7c62de1e4d19dca5dd06227c91854b1892d1439d56e19103d53b360df6dd8",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719013522_integration_alter_event_binding_functions.sql",
+      "sha256": "79f2d0d04fd8dc49ab31744d860636367d59380777a6f416d4a4c0b362ce30a6",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719013558_integration_alter_enqueue_search_path.sql",
+      "sha256": "84fede4d1670f3e2f6ebc1116633a9643ed9f6a6dca41d28e86b0466ccc5b9e9",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719032034_e9f2f4d6-62b4-4af3-9af0-09588d45c26a.sql",
+      "sha256": "b888c4bf7619570429736cd2010eab48e992f703a80387c392dea08a8c904189",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719032225_b8896ff2-9830-4c1b-b3cd-48d1f1fade4b.sql",
+      "sha256": "ac93b1848aa381f066968c5fd4b2cc066958e5abb854f6ca08ae03bc5177b6dc",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719032658_61432d4a-be78-40b5-b6c2-2c27b79d7d6e.sql",
+      "sha256": "7627a4cce1a2d3457b1ad4e19c6553dbab96d617ac1911bcd39132e66f12c9ef",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719033347_82e60cee-4005-4aa3-8d61-bb4097227604.sql",
+      "sha256": "6d6a581ebfe9b1afa76b03bdaea519b601d90f4d56fc7ba2af800b9ed60d747a",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719035203_e380d035-6143-469d-a610-86d6f8053837.sql",
+      "sha256": "2853620d4283b50b82399f22fd8472605fc2505c31785d44529751e9eef6ca51",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719035558_6b8091fa-3821-4ce3-947a-5254aad7b028.sql",
+      "sha256": "35f7a7a341c99955505c285a5dfc681790406161ed973976b1d9a6d2a5f0e5dd",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719045124_fc42e6ab-c0fa-46fc-87ae-d160ebbb2e52.sql",
+      "sha256": "063f6db45089d1b19a629cf1c1d9a4498a31799c8e6c5baf153ba877c0928901",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719045823_cf190abe-1358-4e0d-8ff5-34a01ead0c11.sql",
+      "sha256": "356c63abfdb93e8a68d310863ce93089c9d9db401eaf17e21b8b2e4af979619d",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719053752_694890a9-fecc-43ef-a50c-1ce10425ff1c.sql",
+      "sha256": "644761d75e602cda47c934563a313bcb23ee085fb6ba03e729d3a666c31261ed",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719054141_491d39ad-6823-441c-ba1d-02577e0fd770.sql",
+      "sha256": "6bc2ec350d2b979fa519b3796bb329d08ccec9766111d4e16e4211e474f5e3ed",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719054637_7a15359d-e8e8-43f2-a418-2f4cb023b7b1.sql",
+      "sha256": "c6fddb3488158ac83b9f2b557d5ead58f73ccb65491de268fabe2185f8a9d439",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719055052_ec534b79-f76e-4ae2-92b6-7394b22a9075.sql",
+      "sha256": "38733d80c29bdd5c4225591c3c6eefe681f40ce720982838681dfe08fde11a91",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719055444_effa43ae-3d05-4154-9c92-8ec061f69bbb.sql",
+      "sha256": "b4e0179f9dc919dc896c42834b520a48c8c3686feb584346e3ac44bdda43badb",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719061240_285fc681-5f98-4e26-83b6-669d3cf21a1a.sql",
+      "sha256": "fb223a0cfaa9d1f77e05e8037ce80c8046aabe077cadd0e21fc8b5d5f11611e4",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719061518_86c5c5d8-e022-49e5-b573-63de4d603fac.sql",
+      "sha256": "8bf9c3e3d4fc1654c2b7d985afc1f5118776d0b4f36b2fd927e348091a43b62e",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719061624_31146457-126e-485c-928c-308594dd5988.sql",
+      "sha256": "a8b335fa3a266a25b0cae8704d1ee2416dc0081d111508040e5456a961c76bad",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719062758_4beaba0a-2b76-45ec-8f88-2c2c9588feb6.sql",
+      "sha256": "e29cd95c651bd14053d6c0e5b767bdb4c021dbf864c1596faf4153e6a3acb6b1",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719065034_92107138-a2b9-49af-a6fd-28270472a27f.sql",
+      "sha256": "d47fe52821198bfdd49158900ee74d771de1f57bb817ae36c918261a966c35af",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719065620_3228b36e-df54-41ba-9e9a-9673632e211d.sql",
+      "sha256": "936c470ee41c43d8638ed5fa14ca876a05805303a89831f5ca1f18244e700438",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260719065942_identity_alter_role_admin_policies.sql",
+      "sha256": "fba017b79943cd26332054aadf110592264c9d80e087d423035152eabc57ecd6",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719070944_operations_alter_admin_write_rpcs.sql",
+      "sha256": "6fb78418fef8b6c345d8208030176954b66ce9174a771237b12eb0d444869dfd",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260719151612_3be6bd8c-c7c4-4be9-86ad-58cc00ce35c5.sql",
+      "sha256": "fe8d0c4acd073c974df52f46d4c31ad742d85b12b9777ef7f99f7570856cdba3",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719152443_82899208-f94e-40e8-8e9b-d29e6e61bf99.sql",
+      "sha256": "83c8f89908d62920eccdc88e74642fcf9db6799bea67b84c4e53f9d3e9b423b9",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719152843_5bff40d2-fe89-4ab1-a4bd-2eb957fd867d.sql",
+      "sha256": "3d33fdccb7be9aafbc812ecdeaeee87b3a4fc814d2c0d22feb2cdcc0ee627b2c",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719153451_2f8755b0-b3d7-497b-a05c-4c10f0510f2b.sql",
+      "sha256": "fb5e3102d14244710124565fa8289e8eba5b4575b249e015f8f56ceeac47154a",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719154511_993ede7e-faa7-4b35-b6e4-4bb21d585dde.sql",
+      "sha256": "ee531e678ec85369e733785f7afe524c5c2c5458f3ddf606f5d869ac542a73a7",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719155008_5f31461b-4307-4792-9b6f-ad9965417be9.sql",
+      "sha256": "5f52fe158dc3cadaa2f85c9b99a3575394f59621a0a30a2eb6e4d39e2aae39c9",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719181052_e90455df-e4fb-45b0-88d1-652e7ff65dd7.sql",
+      "sha256": "a4db1ca6508c7089c4d959b429def23096f7bc87a499292222588a5612bca3e3",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719181413_87888a7c-9515-4527-9e82-2061b44a2257.sql",
+      "sha256": "03ad7d47abc94ae7080677458c1e92401285f99b9c6e3444439f80a098ab95f3",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719181457_f7964e43-3720-4800-8732-7a043a76725c.sql",
+      "sha256": "4c830575c66398e74cc62dc7b7b09c798eaeb9b9e78e8f1c44ffba1ce6fd717e",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260719182518_4c708c2b-1c2b-46dd-9793-fd545de983e0.sql",
+      "sha256": "0e156c7e1564df54f98f381dca6307d301559f2fd6c14334607df6dc1059f847",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720140757_bbc51b96-8a35-4538-b740-9b5f10487404.sql",
+      "sha256": "b7781b9fafed0b338e7bdbf3234a57c0bd37358e9b0c84efa3b2be7f7329d3f3",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720150703_dfc2a5cb-7928-4b08-aa44-b17bed5fba15.sql",
+      "sha256": "4f5483dc80d5ec953920a3d61da72e1b97b87c05fc9810353d197ea3315ddf57",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720150845_671af465-2789-4c12-a75f-042048bc91f9.sql",
+      "sha256": "8957bdce8935b1c9204869534e9f70f0a41f3e13464c1454927b609902304cd2",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720150916_6e796449-45b4-4856-a22e-c16c034b121a.sql",
+      "sha256": "2b9143e89ef6c07fd8f659e82866157a91abb4bc1f84c9fcfc79f995804f4f5d",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720151637_a78724b0-b55a-49a0-8959-917ba5955794.sql",
+      "sha256": "e7dfece7271f855690c6324a97287c0d7386c30b9656a18b26f6ba0d30b17446",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260720151945_40b1f28d-8b44-4c41-b0f0-f8c883116c77.sql",
+      "sha256": "1c4fca27f5355d23b5c2eb8dd4bfec5afe952b76126072b782af030201e3d451",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.6/1.7 migration applied via platform migration tool (UUID filename mandated by hosted environment). Grandfathered as exempt from BE-0.4 filename/header rules only; SQL-body lint rules and invariant SQL tests still apply."
+    },
+    {
+      "filename": "20260723062407_fe7f4b62-a6cd-4ef0-9d8f-91852c827054.sql",
+      "sha256": "986a395604f65946d41d75288fd473570e8120299ae22f02aa6dd4095fb3d4d5",
+      "stage": "BE-1.7",
+      "risk": "LOW",
+      "released": true,
+      "exempt": true,
+      "reason": "BE-1.7 iteration migrations applied via the platform migration tool (UUID filename mandated by the hosted environment) — grandfathered as exempt for filename/header rules only. SQL-body lint rules still apply and are covered by the current lint pass."
+    },
+    {
+      "filename": "20260813040758_security_alter_immutable_tenant_id.sql",
+      "sha256": "5fd6c33305f29745ed65780a27fc6407e0a4c43de6e6cd658cd73819dc5bf1d7",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260813050000_training_repair_results_history_rls.sql",
+      "sha256": "64744233dc5c25e012b5673906ebd27445251472b711455e37eb6f4a907abeed",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260813080900_security_repair_membership_user_id.sql",
+      "sha256": "7208139ca62fe720beb6379b1550861d5d94b70e5e458d2f3fdcb267550e87cc",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827043033_training_alter_student_auth_link.sql",
+      "sha256": "050ee8afcc3e078e9e55ed372c78d41ca8894d95cee06759dbc70e9fe34e0b05",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827044116_security_create_student_self_service_rls.sql",
+      "sha256": "bf6a796d96b6f0d3ebea6849c7da7eaaaed285af858bc23d83d84e9b741bdad4",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827050153_training_create_certificate_public_search.sql",
+      "sha256": "34802d2271462a9222a68281ff47f16181b306bd42a48c027c91bae582f202af",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827054747_training_repair_certificate_search_normalize.sql",
+      "sha256": "6fe8f719758d556f789087d12cd0e68f758a972fbc2f7ecbf0c58449a9c9880f",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827060134_training_create_course_registration_payments.sql",
+      "sha256": "2059610539f194279bfc8a58b7850496be1eb58df36b0b6439ca14ae014fdb2c",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false
+    },
+    {
+      "filename": "20260827064140_40eec0f1-9010-45c1-a6cc-5f55d2430936.sql",
+      "sha256": "94b69aca873ac60e3647ec869c9a5e53282ca31704d6fabac2f0ce379cb573a7",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827070741_4163ec85-92ca-40a5-afc7-5e22e784e903.sql",
+      "sha256": "4dcf03e9bf9bc44c0bb674453e3d1fa96aef68daa232ddb4d63f2bac8a9f576e",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827072423_7737b614-bbf7-4bb2-b099-b6033a8b3b8f.sql",
+      "sha256": "8a41d711401f323f270a626d9db01e666b51b8a5e25c09079080e2ee3d0bbd20",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827073401_8541912d-5478-48cb-835c-1e555e86bd9d.sql",
+      "sha256": "f39768e13ad5015dfec64a28c27c08f19d7d468702e0bfa4ee79adeca72c7418",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827073904_508eea8d-f8dd-49d4-ae62-e263ebe98685.sql",
+      "sha256": "ea289cf1f4968b8cf4974e8888fcb1382e2bc0063b1e9efb45f2d9deef2129e9",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827080230_899c6257-bb70-4c7d-b979-d646fb484e3b.sql",
+      "sha256": "75f7f4ee9f014398a77bf352b45d104a5176d0e3117fc326034ebd8c1159aaa4",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    },
+    {
+      "filename": "20260827085133_8e4b6cb5-d7f5-4c55-baf6-1584e4c88708.sql",
+      "sha256": "fabcbcba967e96837c68ec9f8a0f72f582125a31e55f87d8fd6bd021c07c5093",
+      "stage": "BE-0.4",
+      "risk": "LOW",
+      "released": false,
+      "exempt": true,
+      "reason": "Applied via the hosted platform migration tool (UUID filename mandated); header and SQL lint rules otherwise satisfied."
+    }
+  ]
+}

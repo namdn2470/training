@@ -1,0 +1,18 @@
+-- Migration: <YYYYMMDDHHMMSS>_<scope>_backfill_<subject>
+-- Purpose: backfill <subject>
+-- Scope: <scope>
+-- Risk: MEDIUM
+-- Backward compatible: YES
+-- Data migration: YES
+-- Requires downtime: NO
+-- Author: <team>
+-- Related stage: BE-<x.y>
+-- Verification: row-count assertion in supabase/tests/sql/backfill_<subject>.sql
+-- Rollback strategy: forward-fix migration; backup restore is final recovery path
+
+BEGIN;
+
+-- Idempotent UPDATE with an explicit WHERE clause.
+-- Do NOT use UPDATE or DELETE without WHERE.
+
+COMMIT;

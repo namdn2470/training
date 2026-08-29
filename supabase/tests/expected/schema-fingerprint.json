@@ -1,0 +1,279 @@
+{
+  "note": "BE-1.1 fingerprint. Regenerate via `npm run db:schema:fingerprint` after future migrations.",
+  "version": 1,
+  "schemas": ["public"],
+  "tables": [
+    {
+      "schema": "public",
+      "name": "departments",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [
+        { "name": "code", "type": "text", "nullable": false, "default": null },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "created_by", "type": "uuid", "nullable": true, "default": null },
+        {
+          "name": "department_type",
+          "type": "public.department_type",
+          "nullable": false,
+          "default": "'CLINICAL'"
+        },
+        { "name": "depth", "type": "integer", "nullable": false, "default": "0" },
+        { "name": "facility_id", "type": "uuid", "nullable": false, "default": null },
+        { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+        { "name": "metadata", "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+        { "name": "name", "type": "text", "nullable": false, "default": null },
+        { "name": "parent_department_id", "type": "uuid", "nullable": true, "default": null },
+        { "name": "path", "type": "text", "nullable": false, "default": "''" },
+        { "name": "row_version", "type": "bigint", "nullable": false, "default": "1" },
+        { "name": "short_name", "type": "text", "nullable": true, "default": null },
+        { "name": "sort_order", "type": "integer", "nullable": false, "default": "0" },
+        {
+          "name": "status",
+          "type": "public.department_status",
+          "nullable": false,
+          "default": "'ACTIVE'"
+        },
+        { "name": "tenant_id", "type": "uuid", "nullable": false, "default": null },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "updated_by", "type": "uuid", "nullable": true, "default": null }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "facilities",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [
+        { "name": "address", "type": "jsonb", "nullable": true, "default": null },
+        { "name": "code", "type": "text", "nullable": false, "default": null },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "created_by", "type": "uuid", "nullable": true, "default": null },
+        { "name": "email", "type": "text", "nullable": true, "default": null },
+        {
+          "name": "facility_type",
+          "type": "public.facility_type",
+          "nullable": false,
+          "default": "'HOSPITAL'"
+        },
+        { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+        { "name": "metadata", "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+        { "name": "name", "type": "text", "nullable": false, "default": null },
+        { "name": "phone", "type": "text", "nullable": true, "default": null },
+        { "name": "province_code", "type": "text", "nullable": true, "default": null },
+        { "name": "row_version", "type": "bigint", "nullable": false, "default": "1" },
+        { "name": "short_name", "type": "text", "nullable": true, "default": null },
+        {
+          "name": "status",
+          "type": "public.facility_status",
+          "nullable": false,
+          "default": "'ACTIVE'"
+        },
+        { "name": "tenant_id", "type": "uuid", "nullable": false, "default": null },
+        { "name": "timezone", "type": "text", "nullable": false, "default": "'Asia/Ho_Chi_Minh'" },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "updated_by", "type": "uuid", "nullable": true, "default": null }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "organization_memberships",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "created_by", "type": "uuid", "nullable": true, "default": null },
+        { "name": "department_id", "type": "uuid", "nullable": true, "default": null },
+        { "name": "facility_id", "type": "uuid", "nullable": true, "default": null },
+        { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+        { "name": "is_primary", "type": "boolean", "nullable": false, "default": "false" },
+        {
+          "name": "membership_type",
+          "type": "public.membership_type",
+          "nullable": false,
+          "default": "'STAFF'"
+        },
+        { "name": "row_version", "type": "bigint", "nullable": false, "default": "1" },
+        {
+          "name": "status",
+          "type": "public.membership_status",
+          "nullable": false,
+          "default": "'ACTIVE'"
+        },
+        { "name": "tenant_id", "type": "uuid", "nullable": false, "default": null },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "updated_by", "type": "uuid", "nullable": true, "default": null },
+        { "name": "user_id", "type": "uuid", "nullable": false, "default": null },
+        {
+          "name": "valid_from",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "valid_to",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "profiles",
+      "rlsEnabled": true,
+      "rlsForced": false,
+      "primaryKey": ["id"],
+      "columns": [
+        { "name": "id", "type": "uuid", "nullable": false, "default": null },
+        { "name": "display_name", "type": "text", "nullable": true, "default": null },
+        { "name": "theme", "type": "text", "nullable": false, "default": "'light'::text" },
+        { "name": "language", "type": "text", "nullable": false, "default": "'vi'::text" },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "tenants",
+      "rlsEnabled": true,
+      "rlsForced": true,
+      "primaryKey": ["id"],
+      "columns": [
+        { "name": "code", "type": "text", "nullable": false, "default": null },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "created_by", "type": "uuid", "nullable": true, "default": null },
+        { "name": "default_locale", "type": "text", "nullable": false, "default": "'vi'" },
+        { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+        { "name": "metadata", "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+        { "name": "name", "type": "text", "nullable": false, "default": null },
+        { "name": "row_version", "type": "bigint", "nullable": false, "default": "1" },
+        { "name": "short_name", "type": "text", "nullable": true, "default": null },
+        {
+          "name": "status",
+          "type": "public.tenant_status",
+          "nullable": false,
+          "default": "'ACTIVE'"
+        },
+        { "name": "timezone", "type": "text", "nullable": false, "default": "'Asia/Ho_Chi_Minh'" },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        { "name": "updated_by", "type": "uuid", "nullable": true, "default": null }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "schema": "public",
+      "name": "current_application_user_id",
+      "securityDefiner": false,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "current_primary_tenant_id",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "current_tenant_ids",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "departments_enforce_tree",
+      "securityDefiner": false,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "handle_new_user",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "has_department_membership",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "has_facility_membership",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "has_tenant_membership",
+      "securityDefiner": true,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "membership_is_valid",
+      "securityDefiner": false,
+      "searchPath": "public"
+    },
+    {
+      "schema": "public",
+      "name": "update_updated_at_column",
+      "securityDefiner": false,
+      "searchPath": "public"
+    }
+  ]
+}
