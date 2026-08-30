@@ -65,6 +65,30 @@ export interface CertTemplateRecord {
   readonly signer_title: string | null;
   readonly signer_location: string | null;
   readonly primary_color: string;
+
+  // Extended hospital certificate fields (BVĐK Trung ương Cần Thơ)
+  readonly agency_name?: string | null;
+  readonly hospital_name?: string | null;
+  readonly center_name?: string | null;
+  readonly facility_code?: string | null;
+  readonly national_title?: string | null;
+  readonly national_motto?: string | null;
+  readonly show_national_header?: boolean;
+  readonly student_info_format?: string | null;
+  readonly course_detail_format?: string | null;
+  readonly second_signer_enabled?: boolean;
+  readonly second_signer_title?: string | null;
+  readonly second_signer_name?: string | null;
+  readonly show_red_seal?: boolean;
+  readonly seal_text?: string | null;
+  readonly show_qr_code?: boolean;
+  readonly qr_note?: string | null;
+  readonly cert_number_prefix?: string | null;
+  readonly log_book_prefix?: string | null;
+  readonly secondary_color?: string | null;
+  readonly border_style?: string | null;
+  readonly bg_pattern?: string | null;
+
   readonly created_at: string;
   readonly updated_at: string;
 }
