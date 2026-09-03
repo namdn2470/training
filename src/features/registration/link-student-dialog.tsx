@@ -168,8 +168,14 @@ export function LinkStudentDialog({
         {trigger ? (
           trigger
         ) : (
-          <Button variant="ghost" size="icon" title="Thêm vào danh sách học viên / đưa vào lớp">
-            <UserPlus className="size-4" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 text-xs font-semibold h-8"
+            title="Thêm vào danh sách học viên / đưa vào lớp"
+          >
+            <UserPlus className="size-3.5" />
+            Đưa vào DS lớp
           </Button>
         )}
       </DialogTrigger>

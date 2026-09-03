@@ -312,14 +312,9 @@ function TrackApplicationPage() {
               <div>
                 Hỗ trợ học viên: <strong>{config.hotline}</strong> · Email: <strong>{config.email}</strong>
               </div>
-              <a
-                href={config.websiteUrl || "http://bvtwct.vn/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-primary hover:underline inline-flex items-center gap-1"
-              >
-                Website Bệnh viện ĐKTW Cần Thơ <ExternalLink className="size-3" />
-              </a>
+              <div className="text-muted-foreground font-medium">
+                Cơ sở đào tạo: <strong className="text-foreground">BV Đa khoa Trung ương Cần Thơ (C01.27)</strong>
+              </div>
             </div>
           </div>
         )}

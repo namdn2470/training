@@ -460,10 +460,19 @@ function Page() {
                   </div>
                 ))}
               </dl>
-              <div className="flex justify-end gap-2 border-t pt-4">
+              <div className="flex items-center justify-end gap-2 border-t pt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-9 px-4"
+                  onClick={() => setDetail(null)}
+                >
+                  Đóng
+                </Button>
+
                 {detail.status === "PENDING_PAYMENT" && (
                   <Button
-                    className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold"
+                    className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold h-9 px-4 shadow-xs"
                     size="sm"
                     disabled={confirmPaymentMutation.isPending}
                     onClick={() => confirmPaymentMutation.mutate(detail.id)}
@@ -472,7 +481,26 @@ function Page() {
                     Xác nhận học viên đã đóng học phí
                   </Button>
                 )}
-                <LinkStudentDialog application={detail} tenantId={tenantId} />
+
+                {detail.status === "APPROVED" ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="size-3.5" /> Đã ghi danh vào danh sách lớp
+                  </span>
+                ) : (
+                  <LinkStudentDialog
+                    application={detail}
+                    tenantId={tenantId}
+                    trigger={
+                      <Button
+                        size="sm"
+                        className="gap-1.5 bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold h-9 px-4 shadow-xs"
+                      >
+                        <UserPlus className="size-3.5" />
+                        Duyệt &amp; Đưa vào danh sách lớp
+                      </Button>
+                    }
+                  />
+                )}
               </div>
             </>
           )}

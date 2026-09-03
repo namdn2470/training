@@ -146,20 +146,7 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
               })}
             </div>
 
-            {/* Link Trang Chủ Bệnh Viện ĐKTW Cần Thơ */}
-            <div className="pt-2 border-t border-sidebar-border">
-              <a
-                href={config.websiteUrl || "http://bvtwct.vn/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Globe className="size-3.5" /> Website Bệnh Viện
-                </span>
-                <ExternalLink className="size-3" />
-              </a>
-            </div>
+
 
             {/* Banner hỗ trợ trong Sidebar */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs space-y-2 mt-4">

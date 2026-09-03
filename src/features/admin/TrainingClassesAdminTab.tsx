@@ -67,6 +67,11 @@ import {
   type ClassMode,
 } from "@/features/training/use-training";
 import {
+  normalizeClassOrCourseCode,
+  isValidClassCode,
+  generateSuggestedClassCode,
+} from "@/features/training/code-formatter";
+import {
   FeePolicyConfigDialog,
   useFeePolicyTiers,
 } from "./FeePolicyConfigDialog";
@@ -113,12 +118,18 @@ function CourseModalDialog({
   open,
   onOpenChange,
   course,
+  courseClasses = [],
+  onEditClass,
+  onAddClassForCourse,
   onSave,
   isPending,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   course: TrainingCourse | null;
+  courseClasses?: TrainingClass[];
+  onEditClass?: (cls: TrainingClass) => void;
+  onAddClassForCourse?: (courseId: string) => void;
   onSave: (values: Partial<TrainingCourse>) => Promise<void>;
   isPending: boolean;
 }) {
@@ -170,8 +181,14 @@ function CourseModalDialog({
       return;
     }
 
+    const cleanCode = normalizeClassOrCourseCode(form.code, "K");
+    if (!isValidClassCode(cleanCode)) {
+      toast.error("Mã khóa đào tạo không hợp lệ. Vui lòng nhập từ 2-32 ký tự in hoa (VD: K-KSNK-2026, K-CDHA-2026)");
+      return;
+    }
+
     await onSave({
-      code: form.code.trim(),
+      code: cleanCode,
       name: form.name.trim(),
       status: form.status,
       start_date: form.start_date || null,
@@ -199,7 +216,12 @@ function CourseModalDialog({
               <Label className="text-xs font-semibold">Mã khoá đào tạo *</Label>
               <Input
                 value={form.code}
-                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                  }))
+                }
                 placeholder="VD: K-BS-2026"
                 className="h-8 text-xs font-mono font-semibold"
                 required
@@ -262,11 +284,77 @@ function CourseModalDialog({
                 rows={2}
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                placeholder="Nhập tóm tắt mục tiêu, đối tượng tham gia khóa học..."
+                placeholder="VD: Cập nhật kiến thức chuyên môn, thực hành lâm sàng theo chương trình chuẩn..."
                 className="text-xs resize-y"
               />
             </div>
           </div>
+
+          {/* DANH SÁCH LỚP HỌC TRỰC THUỘC KHÓA (NẾU ĐANG CHỈNH SỬA) */}
+          {course && (
+            <div className="p-3 rounded-lg border bg-blue-50/40 dark:bg-blue-950/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                  <Layers className="size-3.5" />
+                  <span>Các lớp học thuộc khóa này ({courseClasses?.length || 0})</span>
+                </div>
+                {onAddClassForCourse && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onAddClassForCourse(course.id);
+                    }}
+                    className="h-7 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                  >
+                    <Plus className="size-3" /> Thêm lớp vào khóa này
+                  </Button>
+                )}
+              </div>
+
+              {!courseClasses || courseClasses.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic">
+                  Khóa học này hiện chưa có lớp học trực thuộc nào.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  {courseClasses.map((cls) => (
+                    <div
+                      key={cls.id}
+                      className="flex items-center justify-between p-2 rounded-lg bg-card border text-xs gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-primary">{cls.code}</span>
+                          <span className="font-semibold text-foreground truncate">{cls.name}</span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          {formatCurrencyVnd(cls.tuition_fee)} · {cls.quota} học viên · {statusLabel(cls.status)}
+                        </div>
+                      </div>
+
+                      {onEditClass && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            onOpenChange(false);
+                            onEditClass(cls);
+                          }}
+                          className="h-7 text-xs px-2.5 gap-1 shrink-0 bg-blue-50 dark:bg-blue-900/30 text-blue-600 hover:bg-blue-100 font-medium"
+                        >
+                          <Edit2 className="size-3" /> Sửa lớp này
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <DialogFooter className="gap-2 pt-2 border-t">
             <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs">
@@ -386,6 +474,13 @@ function ClassModalDialog({
     }
   }, [open, classItem, defaultCourseId, courses]);
 
+  const handleAutoGenerateCode = () => {
+    const selectedCourse = courses.find((c) => c.id === form.course_id);
+    const suggested = generateSuggestedClassCode(form.name, selectedCourse?.code);
+    setForm((f) => ({ ...f, code: suggested }));
+    toast.info(`🪄 Đã sinh mã lớp chuẩn: ${suggested}`);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.code.trim()) {
@@ -405,11 +500,19 @@ function ClassModalDialog({
       return;
     }
 
+    const cleanCode = normalizeClassOrCourseCode(form.code, "LOP");
+    if (!isValidClassCode(cleanCode)) {
+      toast.error(
+        "Mã lớp không hợp lệ! Mã phải từ 2-32 ký tự in hoa, số và dấu '-' (VD: KSNK-K01, BS-TH-09T, LOP-123), không có khoảng trắng hoặc dấu tiếng Việt.",
+      );
+      return;
+    }
+
     const assignedCourseId = form.course_id === "__none" ? null : form.course_id || null;
 
     await onSave({
       course_id: assignedCourseId,
-      code: form.code.trim(),
+      code: cleanCode,
       name: form.name.trim(),
       status: form.status,
       mode: form.mode,
@@ -429,37 +532,38 @@ function ClassModalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-5xl w-[95vw] max-h-[95vh] overflow-y-auto p-6">
+        <DialogHeader className="pb-3 border-b">
           <DialogTitle className="text-base font-bold flex items-center gap-2">
-            <GraduationCap className="size-4 text-primary" />
+            <GraduationCap className="size-5 text-primary" />
             {classItem ? `Chỉnh Sửa Chi Tiết Lớp Học: ${classItem.code}` : "Thêm Lớp Học Chuyên Môn Mới"}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Cấu hình thông tin lớp đào tạo, gán khóa học, học phí, lịch học và sĩ số.
+            Cấu hình đầy đủ thông tin lớp đào tạo, gán khóa học, học phí, thời gian và sĩ số tuyển sinh.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-          {/* PHẦN 1: GÁN KHÓA & THÔNG TIN CƠ BẢN */}
-          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
-            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
-              1. Khóa đào tạo & Thông tin chung
-            </span>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            {/* CỘT 1: THÔNG TIN KHÓA & NHẬN DIỆN LỚP */}
+            <div className="p-4 rounded-xl border bg-muted/20 space-y-3.5 h-full">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
+                <BookOpen className="size-4" />
+                <span>1. Khóa đào tạo & Thông tin chung</span>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1 sm:col-span-2">
+              <div className="space-y-1">
                 <Label className="text-xs font-semibold flex items-center justify-between">
                   <span>Gán vào Khóa đào tạo: *</span>
                   {form.course_id === "__none" && (
-                    <span className="text-[10px] text-amber-600 font-normal">Chưa gán vào khóa nào</span>
+                    <span className="text-[10px] text-amber-600 font-normal">Chưa gán vào khóa nào (Lớp độc lập)</span>
                   )}
                 </Label>
                 <Select
                   value={form.course_id}
                   onValueChange={(v) => setForm((f) => ({ ...f, course_id: v }))}
                 >
-                  <SelectTrigger className="h-8 text-xs font-semibold">
+                  <SelectTrigger className="h-9 text-xs font-semibold">
                     <SelectValue placeholder="— Chọn khóa đào tạo —" />
                   </SelectTrigger>
                   <SelectContent>
@@ -475,220 +579,230 @@ function ClassModalDialog({
                 </Select>
               </div>
 
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Mã lớp học *</Label>
-                <Input
-                  value={form.code}
-                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-                  placeholder="VD: BS-NHIETDOI-09T"
-                  className="h-8 text-xs font-mono font-semibold"
-                  required
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold">Mã lớp học *</Label>
+                    <button
+                      type="button"
+                      onClick={handleAutoGenerateCode}
+                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 hover:underline cursor-pointer"
+                      title="Tự động sinh mã lớp chuẩn"
+                    >
+                      <Sparkles className="size-3 text-amber-500" /> Tự sinh mã
+                    </button>
+                  </div>
+                  <Input
+                    value={form.code}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                      }))
+                    }
+                    placeholder="VD: KSNK-K01, BS-NHIETDOI-09T"
+                    className="h-9 text-xs font-mono font-semibold"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Hình thức đào tạo *</Label>
+                  <Select
+                    value={form.mode}
+                    onValueChange={(v) => setForm((f) => ({ ...f, mode: v as ClassMode }))}
+                  >
+                    <SelectTrigger className="h-9 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MODE_OPTS.map((o) => (
+                        <SelectItem key={o.value} value={o.value} className="text-xs">
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Hình thức đào tạo *</Label>
-                <Select
-                  value={form.mode}
-                  onValueChange={(v) => setForm((f) => ({ ...f, mode: v as ClassMode }))}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MODE_OPTS.map((o) => (
-                      <SelectItem key={o.value} value={o.value} className="text-xs">
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1 sm:col-span-2">
                 <Label className="text-xs font-semibold">Tên lớp học chuyên môn *</Label>
                 <Input
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="VD: Bác sĩ thực hành chuyên khoa Bệnh Nhiệt đới (09 tháng)"
-                  className="h-8 text-xs font-medium"
+                  className="h-9 text-xs font-medium"
                   required
                 />
               </div>
 
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Trạng thái lớp</Label>
-                <Select
-                  value={form.status}
-                  onValueChange={(v) => setForm((f) => ({ ...f, status: v as ClassStatus }))}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STATUS_OPTS.map((o) => (
-                      <SelectItem key={o.value} value={o.value} className="text-xs">
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Trạng thái lớp</Label>
+                  <Select
+                    value={form.status}
+                    onValueChange={(v) => setForm((f) => ({ ...f, status: v as ClassStatus }))}
+                  >
+                    <SelectTrigger className="h-9 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUS_OPTS.map((o) => (
+                        <SelectItem key={o.value} value={o.value} className="text-xs">
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Địa điểm / Khoa phòng thực hành</Label>
+                  <Input
+                    value={form.location}
+                    onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                    placeholder="VD: Khoa Bệnh Nhiệt đới & Nhà mổ"
+                    className="h-9 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* CỘT 2: THỜI GIAN, HỌC PHÍ & SĨ SỐ */}
+            <div className="space-y-3.5">
+              {/* KHỐI THỜI GIAN */}
+              <div className="p-4 rounded-xl border bg-muted/20 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
+                  <Calendar className="size-4" />
+                  <span>2. Thời gian đào tạo & Lịch học</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Ngày khai giảng</Label>
+                    <Input
+                      type="date"
+                      value={form.start_date}
+                      onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Ngày kết thúc</Label>
+                    <Input
+                      type="date"
+                      value={form.end_date}
+                      onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Hạn chót đăng ký</Label>
+                    <Input
+                      type="date"
+                      value={form.registration_deadline}
+                      onChange={(e) => setForm((f) => ({ ...f, registration_deadline: e.target.value }))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Số buổi học</Label>
+                    <Input
+                      type="number"
+                      value={form.total_sessions || ""}
+                      onChange={(e) => setForm((f) => ({ ...f, total_sessions: Number(e.target.value) }))}
+                      placeholder="VD: 108"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Tổng số giờ (Tiết CME)</Label>
+                    <Input
+                      type="number"
+                      value={form.total_hours || ""}
+                      onChange={(e) => setForm((f) => ({ ...f, total_hours: Number(e.target.value) }))}
+                      placeholder="VD: 324"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Lịch học chi tiết</Label>
+                    <Input
+                      value={form.schedule_note}
+                      onChange={(e) => setForm((f) => ({ ...f, schedule_note: e.target.value }))}
+                      placeholder="VD: Thứ 2-6 theo ca"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Địa điểm / Khoa phòng thực hành</Label>
-                <Input
-                  value={form.location}
-                  onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                  placeholder="VD: Khoa Bệnh Nhiệt đới & Nhà mổ"
-                  className="h-8 text-xs"
-                />
+              {/* KHỐI HỌC PHÍ & SĨ SỐ */}
+              <div className="p-4 rounded-xl border bg-muted/20 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
+                  <Coins className="size-4" />
+                  <span>3. Học phí & Sĩ số tuyển sinh</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Học phí toàn khóa (VNĐ) *</Label>
+                    <Input
+                      type="number"
+                      step="100000"
+                      value={form.tuition_fee || ""}
+                      onChange={(e) => setForm((f) => ({ ...f, tuition_fee: Number(e.target.value) }))}
+                      placeholder="VD: 27000000"
+                      className="h-9 text-xs font-bold text-primary"
+                      required
+                    />
+                    {form.tuition_fee > 0 && (
+                      <span className="text-[11px] font-bold text-emerald-600 block pt-0.5 truncate">
+                        = {formatCurrencyVnd(form.tuition_fee)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Sĩ số tối thiểu</Label>
+                    <Input
+                      type="number"
+                      value={form.min_quota || ""}
+                      onChange={(e) => setForm((f) => ({ ...f, min_quota: Number(e.target.value) }))}
+                      placeholder="VD: 10"
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold">Sĩ số tối đa *</Label>
+                    <Input
+                      type="number"
+                      value={form.quota || ""}
+                      onChange={(e) => setForm((f) => ({ ...f, quota: Number(e.target.value) }))}
+                      placeholder="VD: 25"
+                      className="h-9 text-xs font-semibold"
+                      required
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* PHẦN 2: THỜI GIAN & LỊCH HỌC */}
-          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
-            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
-              2. Thời gian đào tạo & Lịch học
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Ngày khai giảng</Label>
-                <Input
-                  type="date"
-                  value={form.start_date}
-                  onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Ngày kết thúc</Label>
-                <Input
-                  type="date"
-                  value={form.end_date}
-                  onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))}
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Hạn chót đăng ký</Label>
-                <Input
-                  type="date"
-                  value={form.registration_deadline}
-                  onChange={(e) => setForm((f) => ({ ...f, registration_deadline: e.target.value }))}
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Số buổi học</Label>
-                <Input
-                  type="number"
-                  value={form.total_sessions || ""}
-                  onChange={(e) => setForm((f) => ({ ...f, total_sessions: Number(e.target.value) }))}
-                  placeholder="VD: 108"
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Tổng số giờ (Tiết CME)</Label>
-                <Input
-                  type="number"
-                  value={form.total_hours || ""}
-                  onChange={(e) => setForm((f) => ({ ...f, total_hours: Number(e.target.value) }))}
-                  placeholder="VD: 324"
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1 sm:col-span-3">
-                <Label className="text-xs font-semibold">Lịch học chi tiết</Label>
-                <Input
-                  value={form.schedule_note}
-                  onChange={(e) => setForm((f) => ({ ...f, schedule_note: e.target.value }))}
-                  placeholder="VD: Thực hành toàn thời gian các ngày trong tuần theo ca kíp"
-                  className="h-8 text-xs"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* PHẦN 3: HỌC PHÍ & SĨ SỐ */}
-          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
-            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
-              3. Học phí & Sĩ số
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1 sm:col-span-1">
-                <Label className="text-xs font-semibold">Học phí toàn khóa (VNĐ) *</Label>
-                <Input
-                  type="number"
-                  step="100000"
-                  value={form.tuition_fee || ""}
-                  onChange={(e) => setForm((f) => ({ ...f, tuition_fee: Number(e.target.value) }))}
-                  placeholder="VD: 27000000"
-                  className="h-8 text-xs font-semibold text-primary"
-                  required
-                />
-                {form.tuition_fee > 0 && (
-                  <span className="text-[10.5px] font-bold text-emerald-600 block pt-0.5">
-                    = {formatCurrencyVnd(form.tuition_fee)}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Sĩ số tối thiểu</Label>
-                <Input
-                  type="number"
-                  value={form.min_quota || ""}
-                  onChange={(e) => setForm((f) => ({ ...f, min_quota: Number(e.target.value) }))}
-                  placeholder="VD: 10"
-                  className="h-8 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Sĩ số tối đa *</Label>
-                <Input
-                  type="number"
-                  value={form.quota || ""}
-                  onChange={(e) => setForm((f) => ({ ...f, quota: Number(e.target.value) }))}
-                  placeholder="VD: 25"
-                  className="h-8 text-xs font-semibold"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t">
-              <div>
-                <Label htmlFor="sw-pub" className="text-xs font-semibold cursor-pointer">
-                  Mở cổng đăng ký online công khai
-                </Label>
-                <p className="text-[10.5px] text-muted-foreground">
-                  Cho phép học viên tự đăng ký trực tuyến từ trang chủ bệnh viện.
-                </p>
-              </div>
-              <Switch
-                id="sw-pub"
-                checked={form.public_registration}
-                onCheckedChange={(c) => setForm((f) => ({ ...f, public_registration: c }))}
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 pt-2 border-t">
-            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs">
+          <DialogFooter className="gap-2 pt-3 border-t">
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs h-9 px-4">
               Huỷ
             </Button>
-            <Button type="submit" size="sm" disabled={isPending} className="text-xs gap-1 bg-blue-600 hover:bg-blue-700 text-white font-bold">
+            <Button type="submit" size="sm" disabled={isPending} className="text-xs h-9 px-5 gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs">
               {isPending && <Loader2 className="size-3.5 animate-spin" />}
               {classItem ? "Lưu thay đổi lớp học" : "Tạo lớp học mới"}
             </Button>
@@ -719,7 +833,7 @@ export function TrainingClassesAdminTab() {
 
   const [q, setQ] = useState("");
   const [activeTab, setActiveTab] = useState<"courses" | "all_classes">("courses");
-  const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+  const [collapsedCourses, setCollapsedCourses] = useState<Set<string>>(new Set());
 
   // State quản lý Course Dialog
   const [openCourseModal, setOpenCourseModal] = useState(false);
@@ -747,11 +861,18 @@ export function TrainingClassesAdminTab() {
     const term = q.trim().toLowerCase();
     const all = courseList.data ?? [];
     if (!term) return all;
-    return all.filter((c) => [c.code, c.name].some((f) => (f ?? "").toLowerCase().includes(term)));
-  }, [courseList.data, q]);
+    return all.filter((c) => {
+      const matchCourse = [c.code, c.name, c.description].some((f) => (f ?? "").toLowerCase().includes(term));
+      const childClasses = classesByCourse.get(c.id) ?? [];
+      const matchChildClass = childClasses.some((cls) =>
+        [cls.code, cls.name, cls.location].some((f) => (f ?? "").toLowerCase().includes(term)),
+      );
+      return matchCourse || matchChildClass;
+    });
+  }, [courseList.data, classesByCourse, q]);
 
   const toggleExpand = (courseId: string) => {
-    setExpandedCourses((prev) => {
+    setCollapsedCourses((prev) => {
       const next = new Set(prev);
       if (next.has(courseId)) next.delete(courseId);
       else next.add(courseId);
@@ -760,11 +881,11 @@ export function TrainingClassesAdminTab() {
   };
 
   const expandAll = () => {
-    setExpandedCourses(new Set(courses.map((c) => c.id)));
+    setCollapsedCourses(new Set());
   };
 
   const collapseAll = () => {
-    setExpandedCourses(new Set());
+    setCollapsedCourses(new Set(courses.map((c) => c.id)));
   };
 
   // Mở modal thêm lớp
@@ -1006,7 +1127,7 @@ export function TrainingClassesAdminTab() {
           {/* DANH SÁCH TỪNG KHÓA ĐÀO TẠO & CÁC LỚP THUỘC KHÓA */}
           {courses.map((course) => {
             const courseClasses = classesByCourse.get(course.id) ?? [];
-            const isExpanded = expandedCourses.has(course.id) || courses.length <= 4;
+            const isExpanded = !collapsedCourses.has(course.id);
 
             return (
               <Card key={course.id} className="overflow-hidden border shadow-2xs transition-all hover:border-primary/40">
@@ -1325,6 +1446,9 @@ export function TrainingClassesAdminTab() {
         open={openCourseModal}
         onOpenChange={setOpenCourseModal}
         course={editingCourse}
+        courseClasses={editingCourse ? classesByCourse.get(editingCourse.id) ?? [] : []}
+        onEditClass={handleOpenEditClass}
+        onAddClassForCourse={handleOpenAddClass}
         onSave={handleSaveCourse}
         isPending={createCourse.isPending || updateCourse.isPending}
       />

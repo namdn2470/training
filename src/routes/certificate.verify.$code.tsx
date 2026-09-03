@@ -379,14 +379,6 @@ function CertificateVerifyPage() {
             >
               <Phone className="size-3" /> {config.hotline.split("—")[0].trim()}
             </a>
-            <a
-              href={config.websiteUrl || "http://bvtwct.vn/"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
-            >
-              <Globe className="size-3" /> bvtwct.vn
-            </a>
           </div>
         </div>
       </div>

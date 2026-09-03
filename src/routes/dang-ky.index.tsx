@@ -138,7 +138,7 @@ export function OpenClassesPage() {
   return (
     <PublicPage>
       <div className="space-y-8 pb-16">
-        {/* ================= HERO BANNER: THÔNG TIN CỔNG TUYỂN SINH BVĐK TW CẦN THƠ ================= */}
+        {/* ================= HERO BANNER: THÔNG TIN CỔNG TUYỂN SINH ================= */}
         <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white px-4 py-10 md:py-16 shadow-xl border-b border-blue-800/40">
           {/* Subtle medical grid background pattern */}
           <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]" />
@@ -150,31 +150,20 @@ export function OpenClassesPage() {
                 <HospitalLogo className="size-14 md:size-16 shrink-0 shadow-lg" />
                 <div>
                   <div className="text-xs md:text-sm uppercase font-extrabold tracking-wider text-sky-300">
-                    BỘ Y TẾ — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
+                    BỘ Y TẾ — {config.hospitalName || "BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ"}
                   </div>
                   <div className="text-sm md:text-lg font-bold text-white">
-                    TRUNG TÂM ĐÀO TẠO VÀ CHỈ ĐẠO TUYẾN
+                    {config.subTitle || "TRUNG TÂM ĐÀO TẠO VÀ CHỈ ĐẠO TUYẾN"}
                   </div>
                   <div className="text-[11px] text-blue-200 mt-0.5">
-                    Đơn vị hạt nhân y tế chuyên sâu vùng Đồng bằng sông Cửu Long
+                    {config.tagline || "Đơn vị hạt nhân y tế chuyên sâu vùng Đồng bằng sông Cửu Long"}
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={config.websiteUrl || "http://bvtwct.vn/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/30 hover:bg-blue-500/50 text-sky-200 border border-sky-400/40 text-xs font-bold transition-all shadow-xs"
-                >
-                  <Globe className="size-3.5" />
-                  <span>Trang chủ bvtwct.vn</span>
-                  <ExternalLink className="size-3" />
-                </a>
-
                 <Badge variant="outline" className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs font-bold px-3 py-1">
-                  <ShieldCheck className="size-3.5 mr-1" /> Mã CME: C01.27
+                  <ShieldCheck className="size-3.5 mr-1" /> {config.facilityCode || "Mã CME: C01.27"}
                 </Badge>
                 <Badge variant="outline" className="bg-amber-500/20 text-amber-200 border-amber-400/30 text-xs font-bold px-3 py-1">
                   <Sparkles className="size-3.5 mr-1 text-amber-400" /> Nghị Định 96/2023/NĐ-CP
@@ -184,108 +173,99 @@ export function OpenClassesPage() {
 
             {/* Tiêu đề Cổng Tuyển Sinh Chính Thức */}
             <div className="space-y-3 max-w-3xl">
+              {config.heroBadge && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30 text-xs font-bold">
+                  <Sparkles className="size-3.5 text-amber-400" />
+                  {config.heroBadge}
+                </div>
+              )}
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
-                CỔNG TUYỂN SINH & TIẾP NHẬN HỒ SƠ ĐÀO TẠO Y KHOA TRỰC TUYẾN
+                {config.heroTitle || "CỔNG TUYỂN SINH & TIẾP NHẬN HỒ SƠ ĐÀO TẠO Y KHOA TRỰC TUYẾN"}
               </h1>
               <p className="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed font-normal">
-                Bệnh viện Đa khoa Trung ương Cần Thơ thông báo tuyển sinh liên tục các khóa đào tạo thực hành khám bệnh, chữa bệnh cấp Giấy phép hành nghề, đào tạo y khoa liên tục (CME) cấp chứng chỉ chuẩn Bộ Y tế và chuyển giao gói kỹ thuật chuyên sâu Đề án 1816 cho cán bộ y tế khu vực Đồng bằng sông Cửu Long và toàn quốc.
+                {config.heroDescription ||
+                  "Bệnh viện Đa khoa Trung ương Cần Thơ thông báo tuyển sinh liên tục các khóa đào tạo thực hành khám bệnh, chữa bệnh cấp Giấy phép hành nghề, đào tạo y khoa liên tục (CME) cấp chứng chỉ chuẩn Bộ Y tế và chuyển giao gói kỹ thuật chuyên sâu Đề án 1816 cho cán bộ y tế khu vực Đồng bằng sông Cửu Long và toàn quốc."}
               </p>
             </div>
 
-            {/* 4 Trụ Cột Thống Kê Năng Lực Đào Tạo Tuyển Sinh */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-blue-500/20">
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-1">
-                <div className="text-xl md:text-2xl font-black text-amber-300 font-mono">
-                  {config.stat1Number || "15.000+"}
-                </div>
-                <div className="text-xs text-blue-200">{config.stat1Label || "Học viên & Bác sĩ tốt nghiệp"}</div>
+            {/* Khối Thống Kê Năng Lực Đào Tạo Tuyển Sinh (Dynamic Stats) */}
+            {config.showStatsBanner !== false && config.stats && config.stats.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-blue-500/20">
+                {config.stats.map((s, idx) => {
+                  const colors = ["text-amber-300", "text-emerald-300", "text-cyan-300", "text-purple-300"];
+                  const colorClass = colors[idx % colors.length];
+                  return (
+                    <div key={s.id} className="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-1">
+                      <div className={`text-xl md:text-2xl font-black ${colorClass} font-mono`}>
+                        {s.number}
+                      </div>
+                      <div className="text-xs text-blue-200">{s.label}</div>
+                    </div>
+                  );
+                })}
               </div>
-
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-1">
-                <div className="text-xl md:text-2xl font-black text-emerald-300 font-mono">
-                  {config.stat2Number || "120+"}
-                </div>
-                <div className="text-xs text-blue-200">{config.stat2Label || "Chuyên đề CME & Gói kỹ thuật"}</div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-1">
-                <div className="text-xl md:text-2xl font-black text-cyan-300 font-mono">
-                  {config.stat3Number || "100%"}
-                </div>
-                <div className="text-xs text-blue-200">{config.stat3Label || "Chứng chỉ chuẩn Bộ Y tế (C01.27)"}</div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-1">
-                <div className="text-xl md:text-2xl font-black text-purple-300 font-mono">
-                  {config.stat4Number || "50+"}
-                </div>
-                <div className="text-xs text-blue-200">{config.stat4Label || "Bệnh viện tuyến dưới tiếp nhận"}</div>
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
         {/* ================= KHỐI GIỚI THIỆU BỆNH VIỆN & LINK ĐIỀU HƯỚNG TRANG CHỦ BVTWCT ================= */}
-        <section className="mx-auto max-w-6xl px-4">
-          <div className="rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-50/50 via-sky-50/30 to-card dark:from-blue-950/20 dark:via-card dark:to-card p-6 md:p-8 shadow-sm space-y-4">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <HospitalLogo className="size-12 shrink-0" />
-                <div>
-                  <h2 className="text-base md:text-lg font-black uppercase text-foreground">
-                    Về Bệnh Viện Đa Khoa Trung Ương Cần Thơ
-                  </h2>
-                  <div className="text-xs text-primary font-semibold">
-                    Cơ sở khám chữa bệnh & Đào tạo thực hành y khoa hạng I trực thuộc Bộ Y tế
+        {config.showHospitalIntro !== false && (
+          <section className="mx-auto max-w-6xl px-4">
+            <div className="rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-50/50 via-sky-50/30 to-card dark:from-blue-950/20 dark:via-card dark:to-card p-6 md:p-8 shadow-sm space-y-4">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <HospitalLogo className="size-12 shrink-0" />
+                  <div>
+                    <h2 className="text-base md:text-lg font-black uppercase text-foreground">
+                      Về {config.hospitalName || "Bệnh Viện Đa Khoa Trung Ương Cần Thơ"}
+                    </h2>
+                    <div className="text-xs text-primary font-semibold">
+                      Cơ sở khám chữa bệnh & Đào tạo thực hành y khoa hạng I trực thuộc Bộ Y tế
+                    </div>
                   </div>
                 </div>
+
+                {/* NÚT ĐIỀU HƯỚNG TRANG WEB CHÍNH THỨC */}
+                <a
+                  href={config.websiteUrl || "http://bvtwct.vn/"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all shrink-0"
+                >
+                  <Globe className="size-4" />
+                  <span>Truy cập Website Bệnh viện (bvtwct.vn)</span>
+                  <ExternalLink className="size-3.5" />
+                </a>
               </div>
 
-              {/* NÚT ĐIỀU HƯỚNG TRANG WEB CHÍNH THỨC */}
-              <a
-                href={config.websiteUrl || "http://bvtwct.vn/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all shrink-0"
-              >
-                <Globe className="size-4" />
-                <span>Truy cập Website Bệnh viện (bvtwct.vn)</span>
-                <ExternalLink className="size-3.5" />
-              </a>
+              <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
+                {config.hospitalOverview ||
+                  "Bệnh viện Đa khoa Trung ương Cần Thơ là bệnh viện chuyên khoa - đa khoa hạng I trực thuộc Bộ Y tế, giữ vai trò hạt nhân y tế chuyên sâu của vùng Đồng bằng sông Cửu Long với quy mô hơn 1.200 giường bệnh nội trú, hệ thống trang thiết bị chẩn đoán & điều trị tối tân (MRI 3.0T, CT 128 lát cắt, Cathlab can thiệp tim mạch, phòng mổ Hybrid...). Trung tâm Đào tạo và Chỉ đạo tuyến của Bệnh viện là cơ sở đào tạo liên tục uy tín hàng đầu, được Bộ Y tế cấp mã C01.27."}
+              </p>
+
+              {/* Dynamic Highlights List */}
+              {config.highlights && config.highlights.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  {config.highlights.map((h, idx) => {
+                    const icons = [Building2, Activity, GraduationCap];
+                    const IconComponent = icons[idx % icons.length];
+                    const colors = ["text-primary", "text-emerald-600", "text-purple-600"];
+                    const iconColor = colors[idx % colors.length];
+                    return (
+                      <div key={h.id} className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
+                        <IconComponent className={`size-4 ${iconColor} shrink-0`} />
+                        <div>
+                          <div className="font-bold text-foreground">{h.title}</div>
+                          <div className="text-[11px] text-muted-foreground">{h.subtitle}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-
-            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
-              {config.hospitalOverview ||
-                "Bệnh viện Đa khoa Trung ương Cần Thơ là bệnh viện chuyên khoa - đa khoa hạng I trực thuộc Bộ Y tế, giữ vai trò hạt nhân y tế chuyên sâu của vùng Đồng bằng sông Cửu Long với quy mô hơn 1.200 giường bệnh nội trú, hệ thống trang thiết bị chẩn đoán & điều trị tối tân (MRI 3.0T, CT 128 lát cắt, Cathlab can thiệp tim mạch, phòng mổ Hybrid...). Trung tâm Đào tạo và Chỉ đạo tuyến của Bệnh viện là cơ sở đào tạo liên tục uy tín hàng đầu, được Bộ Y tế cấp mã C01.27."}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
-                <Building2 className="size-4 text-primary shrink-0" />
-                <div>
-                  <div className="font-bold text-foreground">Quy mô 1.200+ Giường bệnh</div>
-                  <div className="text-[11px] text-muted-foreground">Hơn 40 khoa phòng lâm sàng</div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
-                <Activity className="size-4 text-emerald-600 shrink-0" />
-                <div>
-                  <div className="font-bold text-foreground">Trang thiết bị hiện đại bậc nhất</div>
-                  <div className="text-[11px] text-muted-foreground">Cathlab, MRI 3.0T, Phòng mổ Hybrid</div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
-                <GraduationCap className="size-4 text-purple-600 shrink-0" />
-                <div>
-                  <div className="font-bold text-foreground">Giảng viên chuyên gia đầu ngành</div>
-                  <div className="text-[11px] text-muted-foreground">Tiến sĩ, BSCKII, Thầy thuốc ưu tú</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ================= BANNER THÔNG BÁO TUYỂN SINH KHẨN CẤP ================= */}
         <section className="mx-auto max-w-6xl px-4">
@@ -296,7 +276,7 @@ export function OpenClassesPage() {
               </div>
               <div className="text-xs">
                 <div className="font-bold text-sm text-foreground">
-                  Thông báo tuyển sinh đào tạo y khoa đợt mới nhất năm 2026
+                  {config.bannerAnnouncement || "Thông báo tuyển sinh đào tạo y khoa đợt mới nhất năm 2026"}
                 </div>
                 <div className="text-muted-foreground mt-0.5">
                   Học viên có thể nộp hồ sơ, ký hợp đồng đào tạo điện tử và nhận xác nhận thanh toán trực tuyến 100% trên cổng.
@@ -315,81 +295,44 @@ export function OpenClassesPage() {
           </div>
         </section>
 
-        {/* ================= 4 KHỐI CHƯƠNG TRÌNH ĐÀO TẠO TRỌNG ĐIỂM ================= */}
-        <section className="mx-auto max-w-6xl px-4 space-y-4">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="size-5 text-primary" />
-            <h2 className="text-base md:text-lg font-bold text-foreground uppercase tracking-wide">
-              Các Khung Chương Trình Tuyển Sinh Trọng Điểm
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Nhóm 1 */}
-            <div className="p-4 rounded-2xl border bg-card shadow-2xs space-y-2.5 hover:border-primary/50 transition-all">
-              <div className="size-9 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
-                <Stethoscope className="size-5" />
-              </div>
-              <div className="font-bold text-sm text-foreground">
-                Thực Hành Khám Chữa Bệnh Cấp GPHN
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Đào tạo thực hành lâm sàng cho Bác sĩ (18 tháng), Điều dưỡng & KTV (06 - 09 tháng) theo Luật Khám bệnh, chữa bệnh 2023.
-              </p>
-              <div className="text-[11px] font-bold text-primary pt-1">
-                Đơn giá: 3.000.000 đ/tháng
-              </div>
+        {/* ================= CÁC KHUNG CHƯƠNG TRÌNH ĐÀO TẠO TRỌNG ĐIỂM (DYNAMIC PILLARS) ================= */}
+        {config.showProgramsSection !== false && config.programs && config.programs.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 space-y-4">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="size-5 text-primary" />
+              <h2 className="text-base md:text-lg font-bold text-foreground uppercase tracking-wide">
+                Các Khung Chương Trình Tuyển Sinh Trọng Điểm
+              </h2>
             </div>
 
-            {/* Nhóm 2 */}
-            <div className="p-4 rounded-2xl border bg-card shadow-2xs space-y-2.5 hover:border-primary/50 transition-all">
-              <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
-                <Award className="size-5" />
-              </div>
-              <div className="font-bold text-sm text-foreground">
-                Đào Tạo Y Khoa Liên Tục (CME Ngắn Hạn)
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Cập nhật kiến thức y khoa, kiểm soát nhiễm khuẩn, cấp cứu phản vệ, siêu âm bụng, nội soi khớp (Cấp chứng chỉ CME C01.27).
-              </p>
-              <div className="text-[11px] font-bold text-emerald-600 pt-1">
-                Thời lượng: 24 - 240 tiết CME
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {config.programs.map((p, idx) => {
+                const icons = [Stethoscope, Award, HeartPulse, Activity];
+                const IconComponent = icons[idx % icons.length];
+                const bgColors = ["bg-blue-500/10 text-blue-600", "bg-emerald-500/10 text-emerald-600", "bg-purple-500/10 text-purple-600", "bg-rose-500/10 text-rose-600"];
+                const textColors = ["text-primary", "text-emerald-600", "text-purple-600", "text-rose-600"];
+                return (
+                  <div key={p.id} className="p-4 rounded-2xl border bg-card shadow-2xs space-y-2.5 hover:border-primary/50 transition-all">
+                    <div className={`size-9 rounded-xl ${bgColors[idx % bgColors.length]} flex items-center justify-center font-bold`}>
+                      <IconComponent className="size-5" />
+                    </div>
+                    <div className="font-bold text-sm text-foreground leading-snug">
+                      {p.title}
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {p.description}
+                    </p>
+                    {p.feeNote && (
+                      <div className={`text-[11px] font-bold ${textColors[idx % textColors.length]} pt-1`}>
+                        {p.feeNote}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-
-            {/* Nhóm 3 */}
-            <div className="p-4 rounded-2xl border bg-card shadow-2xs space-y-2.5 hover:border-primary/50 transition-all">
-              <div className="size-9 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold">
-                <HeartPulse className="size-5" />
-              </div>
-              <div className="font-bold text-sm text-foreground">
-                Điều Dưỡng, Y Sĩ & Kỹ Thuật Viên
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Gây mê hồi sức, lọc máu hấp phụ Resin, kỹ thuật bó bột bất động, phục hồi chức năng và chăm sóc người bệnh toàn diện.
-              </p>
-              <div className="text-[11px] font-bold text-purple-600 pt-1">
-                Đơn giá: 2.000.000 đ/tháng
-              </div>
-            </div>
-
-            {/* Nhóm 4 */}
-            <div className="p-4 rounded-2xl border bg-card shadow-2xs space-y-2.5 hover:border-primary/50 transition-all">
-              <div className="size-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center font-bold">
-                <Activity className="size-5" />
-              </div>
-              <div className="font-bold text-sm text-foreground">
-                Chuyển Giao Gói Kỹ Thuật (Đề Án 1816)
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Can thiệp tim mạch (Cathlab), phẫu thuật thay khớp, nội soi can thiệp đường tiêu hóa cho bệnh viện tuyến dưới ĐBSCL.
-              </p>
-              <div className="text-[11px] font-bold text-rose-600 pt-1">
-                Chỉ đạo tuyến & Cầm tay chỉ việc
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ================= KHU VỰC DANH SÁCH LỚP HỌC & BỘ LỌC CHUYÊN NGÀNH ================= */}
         <section className="mx-auto max-w-6xl px-4 space-y-6">
@@ -445,7 +388,7 @@ export function OpenClassesPage() {
           {q.isLoading ? (
             <div className="py-16 text-center text-sm text-muted-foreground space-y-2">
               <Activity className="size-8 text-primary animate-pulse mx-auto" />
-              <div>Đang tải dữ liệu tuyển sinh từ Bệnh viện Đa khoa Trung ương Cần Thơ...</div>
+              <div>Đang tải dữ liệu tuyển sinh từ {config.hospitalName || "Bệnh viện Đa khoa Trung ương Cần Thơ"}...</div>
             </div>
           ) : q.isError ? (
             <div className="p-8 text-center text-sm text-destructive font-semibold bg-destructive/5 rounded-2xl border border-destructive/20">
@@ -589,149 +532,85 @@ export function OpenClassesPage() {
           )}
         </section>
 
-        {/* ================= THÀNH PHẦN HỒ SƠ TUYỂN SINH CẦN CHUẨN BỊ ================= */}
-        <section className="mx-auto max-w-6xl px-4">
-          <div className="rounded-2xl border bg-card p-6 md:p-8 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <FileText className="size-5 text-primary" />
-              <h3 className="text-base md:text-lg font-bold text-foreground uppercase tracking-wide">
-                Thành Phần Hồ Sơ Tuyển Sinh Cần Chuẩn Bị (Quy Định Chuẩn BVĐK TW Cần Thơ)
-              </h3>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Học viên chuẩn bị sẵn bản scan hoặc chụp ảnh rõ nét các giấy tờ sau để tải lên khi đăng ký trực tuyến:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  1. Đơn đăng ký học
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Điền trực tuyến và ký chữ ký điện tử trực tiếp trên hệ thống.
-                </div>
+        {/* ================= THÀNH PHẦN HỒ SƠ TUYỂN SINH CẦN CHUẨN BỊ (DYNAMIC DOSSIER) ================= */}
+        {config.showDossierSection !== false && config.dossierItems && config.dossierItems.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4">
+            <div className="rounded-2xl border bg-card p-6 md:p-8 shadow-sm space-y-4">
+              <div className="flex items-center gap-2">
+                <FileText className="size-5 text-primary" />
+                <h3 className="text-base md:text-lg font-bold text-foreground uppercase tracking-wide">
+                  Thành Phần Hồ Sơ Tuyển Sinh Cần Chuẩn Bị (Quy Định Chuẩn {config.hospitalName || "BVĐK TW Cần Thơ"})
+                </h3>
               </div>
-
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  2. Bằng tốt nghiệp chuyên môn
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Bản sao công chứng bằng Bác sĩ, Dược sĩ, Cử nhân điều dưỡng, KTV...
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  3. Căn cước công dân (CCCD)
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Bản sao công chứng CCCD gắn chip còn thời hạn sử dụng.
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  4. Quyết định cử đi học (nếu có)
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Giấy giới thiệu hoặc Quyết định cử đi học của cơ quan công tác.
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  5. Ảnh thẻ 3x4 (Áo blouse)
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  02 ảnh 3x4 nền trắng, trang phục y tế blouse trắng chụp trong 06 tháng.
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                  6. Chứng chỉ hành nghề (nếu có)
-                </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Bản sao Giấy phép hành nghề đã được cấp đối với học viên học CME nâng cao.
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= QUY TRÌNH 4 BƯỚC ĐĂNG KÝ TUYỂN SINH TRỰC TUYẾN ================= */}
-        <section className="mx-auto max-w-6xl px-4">
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8 space-y-6">
-            <div className="text-center max-w-2xl mx-auto space-y-1">
-              <h3 className="text-lg md:text-xl font-bold text-foreground uppercase tracking-wide">
-                Quy Trình 4 Bước Đăng Ký Tuyển Sinh Trực Tuyến
-              </h3>
               <p className="text-xs text-muted-foreground">
-                Hệ thống số hóa 100% quy trình tuyển sinh, giúp học viên tiết kiệm thời gian và chi phí đi lại.
+                Học viên chuẩn bị sẵn bản scan hoặc chụp ảnh rõ nét các giấy tờ sau để tải lên khi đăng ký trực tuyến:
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-card border shadow-2xs space-y-2">
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 font-black flex items-center justify-center text-xs font-mono">
-                  01
-                </div>
-                <div className="font-bold text-xs text-foreground">Chọn Lớp & Điền Hồ Sơ</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Lựa chọn lớp đào tạo phù hợp, điền thông tin cá nhân và thông tin chuyên môn.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-card border shadow-2xs space-y-2">
-                <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 font-black flex items-center justify-center text-xs font-mono">
-                  02
-                </div>
-                <div className="font-bold text-xs text-foreground">Ký Hợp Đồng Điện Tử</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Xem hợp đồng đào tạo chuẩn BV và ký chữ ký điện tử trực tiếp trên màn hình.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-card border shadow-2xs space-y-2">
-                <div className="size-8 rounded-lg bg-purple-500/10 text-purple-600 font-black flex items-center justify-center text-xs font-mono">
-                  03
-                </div>
-                <div className="font-bold text-xs text-foreground">Thanh Toán Học Phí Online</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Quét mã VietQR tự động để nộp học phí và nhận biên lai điện tử tức thì.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-card border shadow-2xs space-y-2">
-                <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 font-black flex items-center justify-center text-xs font-mono">
-                  04
-                </div>
-                <div className="font-bold text-xs text-foreground">Nhận Giấy Báo Nhập Học</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Hệ thống cấp Giấy báo nhập học có mã QR xác thực và hướng dẫn tham gia khai giảng.
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
+                {config.dossierItems.map((d) => (
+                  <div key={d.id} className="p-3 rounded-xl border bg-muted/20 space-y-1 text-xs">
+                    <div className="font-bold text-foreground flex items-center gap-1.5">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      {d.title}
+                    </div>
+                    <div className="text-muted-foreground text-[11px] leading-relaxed">
+                      {d.description}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+
+        {/* ================= QUY TRÌNH 4 BƯỚC ĐĂNG KÝ TUYỂN SINH TRỰC TUYẾN (DYNAMIC STEPS) ================= */}
+        {config.showAdmissionSteps !== false && config.steps && config.steps.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4">
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8 space-y-6">
+              <div className="text-center max-w-2xl mx-auto space-y-1">
+                <h3 className="text-lg md:text-xl font-bold text-foreground uppercase tracking-wide">
+                  Quy Trình Đăng Ký Tuyển Sinh Trực Tuyến
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Hệ thống số hóa 100% quy trình tuyển sinh, giúp học viên tiết kiệm thời gian và chi phí đi lại.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                {config.steps.map((st, idx) => {
+                  const colors = [
+                    "bg-blue-500/10 text-blue-600",
+                    "bg-emerald-500/10 text-emerald-600",
+                    "bg-purple-500/10 text-purple-600",
+                    "bg-rose-500/10 text-rose-600",
+                  ];
+                  return (
+                    <div key={st.id} className="p-4 rounded-xl bg-card border shadow-2xs space-y-2">
+                      <div className={`size-8 rounded-lg ${colors[idx % colors.length]} font-black flex items-center justify-center text-xs font-mono`}>
+                        {st.stepNumber || String(idx + 1).padStart(2, "0")}
+                      </div>
+                      <div className="font-bold text-xs text-foreground">{st.title}</div>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">
+                        {st.description}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ================= LIÊN HỆ TIẾP NHẬN HỒ SƠ & TƯ VẤN TUYỂN SINH ================= */}
         <section className="mx-auto max-w-6xl px-4">
           <div className="rounded-2xl border bg-card p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="text-sm font-black uppercase text-foreground flex items-center gap-2">
-                <HospitalLogo className="size-6" />
-                TRUNG TÂM ĐÀO TẠO & CHỈ ĐẠO TUYẾN — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
+                <HospitalLogo className="size-6 shrink-0" />
+                <span>{config.subTitle || "TRUNG TÂM ĐÀO TẠO & CHỈ ĐẠO TUYẾN"} — {config.hospitalName || "BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ"}</span>
               </div>
               <div className="text-xs font-semibold text-primary">
-                Cơ sở đào tạo y khoa liên tục mã: <span className="font-mono font-bold">C01.27</span> (Bộ Y tế)
+                Cơ sở đào tạo y khoa liên tục: <span className="font-mono font-bold">{config.facilityCode || "Mã C01.27 (Bộ Y tế)"}</span>
               </div>
               <div className="text-xs text-muted-foreground space-y-1 pt-1">
                 <div className="flex items-start gap-2">
@@ -745,20 +624,12 @@ export function OpenClassesPage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <a
                 href={`tel:${config.hotline.split("—")[0].trim()}`}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all"
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all"
               >
                 <Phone className="size-4" /> Hotline: {config.hotline.split("—")[0].trim()}
-              </a>
-              <a
-                href={config.websiteUrl || "http://bvtwct.vn/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all"
-              >
-                <Globe className="size-4" /> Website bvtwct.vn <ExternalLink className="size-3.5" />
               </a>
             </div>
           </div>

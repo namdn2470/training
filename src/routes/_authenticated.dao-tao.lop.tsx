@@ -274,53 +274,47 @@ function Page() {
   ];
 
   const fields: FieldDef[] = [
-    { name: "sec_general", label: "Thông tin chung", type: "section" },
+    { name: "sec_general", label: "1. Thông tin chung", type: "section" },
     { name: "code", label: t("form.fields.code"), required: true, colSpan: 1, placeholder: "DT250701" },
     { name: "name", label: t("form.fields.name"), required: true, colSpan: 1 },
     { name: "specialty_code", label: "Chuyên ngành đào tạo", type: "select", colSpan: 1, options: specialtyOptions },
     { name: "status", label: "Trạng thái lớp", type: "select", colSpan: 1, defaultValue: "DRAFT", options: STATUS_OPTS },
-    { name: "sec_time", label: "Thời gian đào tạo", type: "section" },
+    { name: "sec_time", label: "2. Thời gian đào tạo", type: "section" },
     { name: "start_date", label: "Ngày khai giảng", type: "date", colSpan: 1 },
     { name: "end_date", label: "Ngày kết thúc", type: "date", colSpan: 1 },
     { name: "total_sessions", label: "Số buổi", type: "number", colSpan: 1, defaultValue: 0 },
     { name: "total_hours", label: "Tổng giờ", type: "number", colSpan: 1, defaultValue: 0 },
-    {
-      name: "schedule_note",
-      label: "Lịch học (VD: Thứ 2-4-6, 18:00–21:00)",
-      type: "textarea",
-      colSpan: 2,
-    },
-    { name: "sec_fee", label: "Học phí & sĩ số", type: "section" },
+    { name: "sec_fee", label: "3. Học phí & Sĩ số", type: "section" },
     { name: "mode", label: "Hình thức đào tạo", type: "select", colSpan: 1, defaultValue: "IN_PERSON", options: MODE_OPTS },
     { name: "tuition_fee", label: "Học phí gốc (VNĐ)", type: "number", colSpan: 1, defaultValue: 0 },
     { name: "min_quota", label: "Sĩ số tối thiểu", type: "number", colSpan: 1, defaultValue: 0 },
     { name: "quota", label: "Sĩ số tối đa", type: "number", colSpan: 1, defaultValue: 0 },
-    { name: "sec_registration", label: "Thời gian mở lớp / đăng ký", type: "section" },
-    { name: "registration_deadline", label: "Hạn chót đăng ký", type: "date", colSpan: 1 },
+    { name: "sec_registration", label: "4. Thời gian mở lớp & Tuyển sinh", type: "section" },
+    { name: "registration_deadline", label: "Hạn chót đăng ký", type: "date", colSpan: 2 },
     {
       name: "public_registration_text",
       label: "Cho phép đăng ký công khai",
       type: "select",
-      colSpan: 1,
+      colSpan: 2,
       defaultValue: "0",
       options: [
         { value: "0", label: "Không (chỉ nội bộ)" },
         { value: "1", label: "Có (hiện trên cổng đăng ký)" },
       ],
     },
-    { name: "sec_other", label: "Giảng viên & tài liệu", type: "section" },
-    { name: "lead_lecturer_id", label: "Giảng viên phụ trách", type: "select", colSpan: 1, options: lecturerOptions },
-    { name: "location", label: "Địa điểm", colSpan: 1 },
-    { name: "certificate_template_id", label: "Mẫu giấy chứng nhận", type: "select", colSpan: 1, options: templateOptions },
-    { name: "contract_template_id", label: "Mẫu hợp đồng đào tạo", type: "select", colSpan: 1, options: templateOptions },
+    { name: "sec_other", label: "5. Giảng viên & Tài liệu", type: "section" },
+    { name: "lead_lecturer_id", label: "Giảng viên phụ trách", type: "select", colSpan: 2, options: lecturerOptions },
+    { name: "location", label: "Địa điểm", colSpan: 2 },
+    { name: "certificate_template_id", label: "Mẫu giấy chứng nhận", type: "select", colSpan: 2, options: templateOptions },
+    { name: "contract_template_id", label: "Mẫu hợp đồng đào tạo", type: "select", colSpan: 2, options: templateOptions },
     {
       name: "required_documents_text",
       label: "Checklist giấy tờ theo lớp (mỗi dòng 1 giấy tờ)",
       type: "textarea",
-      colSpan: 2,
+      colSpan: 4,
       placeholder: checklistHint || "Đơn đăng ký\nBản sao CCCD\nBằng tốt nghiệp",
     },
-    { name: "description", label: "Mô tả", type: "textarea", colSpan: 2 },
+    { name: "description", label: "Mô tả", type: "textarea", colSpan: 4 },
   ];
 
   return (
@@ -333,6 +327,7 @@ function Page() {
       searchKeys={["code", "name", "location", "specialty_code"]}
       statusOptions={STATUS_OPTS}
       tenantId={tenantId}
+      dialogClassName="sm:max-w-5xl lg:max-w-6xl w-[95vw]"
       addFields={fields}
       onCreate={async (v) => {
         validateClassDates(v);

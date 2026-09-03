@@ -1,4 +1,5 @@
 import { supabaseClient } from "@/data/client/supabase-client";
+import { normalizeClassOrCourseCode } from "@/features/training/code-formatter";
 import type {
   ClassLecturerAssignInput,
   ClassLecturerAssignmentRecord,
@@ -43,8 +44,8 @@ function courseUpdateRow(patch: TrainingCourseUpdateInput): Record<string, unkno
 function classUpdateRow(patch: TrainingClassUpdateInput): Record<string, unknown> {
   const row: Record<string, unknown> = {};
   if (patch.course_id !== undefined) row.course_id = patch.course_id || null;
-  if (patch.code !== undefined) row.code = patch.code;
-  if (patch.name !== undefined) row.name = patch.name;
+  if (patch.code !== undefined) row.code = normalizeClassOrCourseCode(patch.code, "LOP");
+  if (patch.name !== undefined) row.name = patch.name.trim();
   if (patch.description !== undefined) row.description = patch.description ?? null;
   if (patch.mode !== undefined) row.mode = patch.mode;
   if (patch.status !== undefined) row.status = patch.status;
@@ -99,8 +100,8 @@ export function createSupabaseTrainingClassRepository(): TrainingClassRepository
     async insertCourse(tenantId, v: TrainingCourseInsertInput) {
       const { error } = await supabaseClient.from("training_courses").insert({
         tenant_id: tenantId,
-        code: v.code,
-        name: v.name,
+        code: normalizeClassOrCourseCode(v.code, "K"),
+        name: v.name.trim(),
         description: v.description || null,
         status: v.status ?? "DRAFT",
         start_date: v.start_date || null,
@@ -146,8 +147,8 @@ export function createSupabaseTrainingClassRepository(): TrainingClassRepository
       const { error } = await supabaseClient.from("training_classes").insert({
         tenant_id: tenantId,
         course_id: v.course_id || null,
-        code: v.code,
-        name: v.name,
+        code: normalizeClassOrCourseCode(v.code, "LOP"),
+        name: v.name.trim(),
         description: v.description ?? null,
         mode: v.mode ?? "IN_PERSON",
         status: v.status ?? "DRAFT",

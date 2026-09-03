@@ -324,31 +324,42 @@ function ClassRegistrationCard({ tenantId }: { tenantId: string | null }) {
 
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editingId ? "Sửa lớp học" : "Thêm lớp học"}</DialogTitle>
+        <DialogContent className="max-w-4xl lg:max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto p-6">
+          <DialogHeader className="pb-2 border-b">
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              {editingId ? "Chỉnh sửa lớp học" : "Thêm lớp học mới"}
+            </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Mã lớp *" id="cls-code">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <SectionTitle>1. Thông tin chung</SectionTitle>
+            <Field label="Mã lớp *" id="cls-code" colSpan="col-span-1">
               <Input
                 id="cls-code"
-                className="h-11"
+                className="h-9 text-xs font-mono font-semibold"
                 value={draft.code}
-                onChange={(e) => setDraft((d) => ({ ...d, code: e.target.value }))}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                  }))
+                }
+                placeholder="VD: KSNK-K01"
               />
             </Field>
-            <Field label="Tên lớp *" id="cls-name">
+            <Field label="Tên lớp *" id="cls-name" colSpan="col-span-1 sm:col-span-1 lg:col-span-1">
               <Input
                 id="cls-name"
-                className="h-11"
+                className="h-9 text-xs font-medium"
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                placeholder="VD: Bác sĩ thực hành..."
               />
             </Field>
-            <Field label="Trạng thái" id="cls-status">
+            <Field label="Trạng thái" id="cls-status" colSpan="col-span-1">
               <select
                 id="cls-status"
-                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
                 value={draft.status}
                 onChange={(e) => setDraft((d) => ({ ...d, status: e.target.value }))}
               >
@@ -359,10 +370,10 @@ function ClassRegistrationCard({ tenantId }: { tenantId: string | null }) {
                 ))}
               </select>
             </Field>
-            <Field label="Hình thức đào tạo" id="cls-mode">
+            <Field label="Hình thức đào tạo" id="cls-mode" colSpan="col-span-1">
               <select
                 id="cls-mode"
-                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
                 value={draft.mode}
                 onChange={(e) => setDraft((d) => ({ ...d, mode: e.target.value }))}
               >
@@ -374,119 +385,110 @@ function ClassRegistrationCard({ tenantId }: { tenantId: string | null }) {
               </select>
             </Field>
 
-            <SectionTitle>Thời gian đào tạo</SectionTitle>
-            <Field label="Ngày khai giảng" id="cls-start">
+            <SectionTitle>2. Thời gian đào tạo</SectionTitle>
+            <Field label="Ngày khai giảng" id="cls-start" colSpan="col-span-1">
               <Input
                 id="cls-start"
                 type="date"
-                className="h-11"
+                className="h-9 text-xs"
                 value={draft.start_date}
                 onChange={(e) => setDraft((d) => ({ ...d, start_date: e.target.value }))}
               />
             </Field>
-            <Field label="Ngày kết thúc" id="cls-end">
+            <Field label="Ngày kết thúc" id="cls-end" colSpan="col-span-1">
               <Input
                 id="cls-end"
                 type="date"
-                className="h-11"
+                className="h-9 text-xs"
                 value={draft.end_date}
                 onChange={(e) => setDraft((d) => ({ ...d, end_date: e.target.value }))}
               />
             </Field>
-            <Field label="Số buổi học" id="cls-sessions">
+            <Field label="Số buổi học" id="cls-sessions" colSpan="col-span-1">
               <Input
                 id="cls-sessions"
-                className="h-11"
+                className="h-9 text-xs"
                 inputMode="numeric"
                 value={draft.total_sessions}
                 onChange={(e) => setDraft((d) => ({ ...d, total_sessions: e.target.value }))}
+                placeholder="VD: 10"
               />
             </Field>
-            <Field label="Tổng số giờ" id="cls-hours">
+            <Field label="Tổng số giờ (CME)" id="cls-hours" colSpan="col-span-1">
               <Input
                 id="cls-hours"
-                className="h-11"
+                className="h-9 text-xs"
                 inputMode="numeric"
                 value={draft.total_hours}
                 onChange={(e) => setDraft((d) => ({ ...d, total_hours: e.target.value }))}
+                placeholder="VD: 24"
               />
             </Field>
-            <div className="sm:col-span-2">
-              <Field label="Lịch học (VD: Thứ 2-4-6, 18:00–21:00)" id="cls-schedule">
-                <Input
-                  id="cls-schedule"
-                  className="h-11"
-                  value={draft.schedule_note}
-                  onChange={(e) => setDraft((d) => ({ ...d, schedule_note: e.target.value }))}
-                />
-              </Field>
-            </div>
 
-            <SectionTitle>Học phí &amp; sĩ số</SectionTitle>
-            <Field label="Học phí (VNĐ)" id="cls-fee">
+            <SectionTitle>3. Học phí & Sĩ số tuyển sinh</SectionTitle>
+            <Field label="Học phí (VNĐ) *" id="cls-fee" colSpan="col-span-1 sm:col-span-2 lg:col-span-2">
               <Input
                 id="cls-fee"
-                className="h-11"
+                className="h-9 text-xs font-bold text-primary"
                 inputMode="numeric"
                 value={draft.tuition_fee}
                 onChange={(e) => setDraft((d) => ({ ...d, tuition_fee: e.target.value }))}
+                placeholder="VD: 2500000"
               />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Sĩ số tối thiểu" id="cls-minquota">
-                <Input
-                  id="cls-minquota"
-                  className="h-11"
-                  inputMode="numeric"
-                  value={draft.min_quota}
-                  onChange={(e) => setDraft((d) => ({ ...d, min_quota: e.target.value }))}
-                />
-              </Field>
-              <Field label="Sĩ số tối đa" id="cls-quota">
-                <Input
-                  id="cls-quota"
-                  className="h-11"
-                  inputMode="numeric"
-                  value={draft.quota}
-                  onChange={(e) => setDraft((d) => ({ ...d, quota: e.target.value }))}
-                />
-              </Field>
-            </div>
+            <Field label="Sĩ số tối thiểu" id="cls-minquota" colSpan="col-span-1">
+              <Input
+                id="cls-minquota"
+                className="h-9 text-xs"
+                inputMode="numeric"
+                value={draft.min_quota}
+                onChange={(e) => setDraft((d) => ({ ...d, min_quota: e.target.value }))}
+                placeholder="VD: 10"
+              />
+            </Field>
+            <Field label="Sĩ số tối đa *" id="cls-quota" colSpan="col-span-1">
+              <Input
+                id="cls-quota"
+                className="h-9 text-xs font-semibold"
+                inputMode="numeric"
+                value={draft.quota}
+                onChange={(e) => setDraft((d) => ({ ...d, quota: e.target.value }))}
+                placeholder="VD: 30"
+              />
+            </Field>
 
-            <SectionTitle>Thời gian mở lớp / đăng ký</SectionTitle>
-            <Field label="Hạn chót đăng ký" id="cls-deadline">
+            <SectionTitle>4. Mở lớp & Địa điểm</SectionTitle>
+            <Field label="Hạn chót đăng ký" id="cls-deadline" colSpan="col-span-1 sm:col-span-2 lg:col-span-2">
               <Input
                 id="cls-deadline"
                 type="date"
-                className="h-11"
+                className="h-9 text-xs"
                 value={draft.registration_deadline}
                 onChange={(e) => setDraft((d) => ({ ...d, registration_deadline: e.target.value }))}
               />
             </Field>
-            <div className="flex items-end pb-1 text-xs text-muted-foreground">
-              Lớp chỉ hiển thị trên cổng đăng ký khi trạng thái là “Mở đăng ký” hoặc “Đang diễn ra”.
-            </div>
-            <div className="sm:col-span-2">
-              <Field label="Địa điểm" id="cls-location">
-                <Input
-                  id="cls-location"
-                  className="h-11"
-                  value={draft.location}
-                  onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
-                />
-              </Field>
-            </div>
+            <Field label="Địa điểm / Khoa phòng" id="cls-location" colSpan="col-span-1 sm:col-span-2 lg:col-span-2">
+              <Input
+                id="cls-location"
+                className="h-9 text-xs"
+                value={draft.location}
+                onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
+                placeholder="VD: Khoa Bệnh Nhiệt đới & Nhà mổ"
+              />
+            </Field>
           </div>
-          <DialogFooter>
-            <Button variant="outline" className="h-11" onClick={() => setOpen(false)}>
+
+          <DialogFooter className="gap-2 pt-3 border-t">
+            <Button variant="outline" size="sm" className="h-9 px-4 text-xs" onClick={() => setOpen(false)}>
               Huỷ
             </Button>
             <Button
-              className="h-11"
+              size="sm"
+              className="h-9 px-5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold"
               disabled={createM.isPending || updateM.isPending}
               onClick={() => void submit()}
             >
-              <Save className="mr-2 size-4" /> Lưu
+              <Save className="mr-1.5 size-3.5" /> Lưu lớp học
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -495,10 +497,22 @@ function ClassRegistrationCard({ tenantId }: { tenantId: string | null }) {
   );
 }
 
-function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
+function Field({
+  label,
+  id,
+  children,
+  colSpan = "col-span-1",
+}: {
+  label: string;
+  id: string;
+  children: React.ReactNode;
+  colSpan?: string;
+}) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <div className={`space-y-1 ${colSpan}`}>
+      <Label htmlFor={id} className="text-xs font-semibold">
+        {label}
+      </Label>
       {children}
     </div>
   );
@@ -506,7 +520,7 @@ function Field({ label, id, children }: { label: string; id: string; children: R
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2 border-t border-border pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">
+    <p className="mt-2.5 first:mt-0 border-t border-border pt-2 text-xs font-bold uppercase tracking-wider text-primary col-span-full">
       {children}
     </p>
   );

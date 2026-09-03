@@ -10,6 +10,7 @@ import {
   normalizeResultGrade,
   type ResultGrade,
 } from "@/data/contracts/training-result-repository";
+import { normalizeClassOrCourseCode } from "./code-formatter";
 
 export type ClassStatus =
   | "DRAFT"
@@ -218,9 +219,10 @@ export function useCreateCourse(tenantId: string | null) {
   return useMutation({
     mutationFn: async (v: Partial<TrainingCourse>) => {
       if (!tenantId) throw new Error("Chưa có tenant");
+      const cleanCode = normalizeClassOrCourseCode(v.code!, "K");
       await getRepositories().trainingClass.insertCourse(tenantId, {
-        code: v.code!,
-        name: v.name!,
+        code: cleanCode,
+        name: v.name!.trim(),
         description: v.description || null,
         status: (v.status ?? "DRAFT") as ClassStatus,
         start_date: v.start_date || null,
@@ -237,8 +239,8 @@ export function useUpdateCourse(tenantId: string | null) {
   return useMutation({
     mutationFn: async ({ id, values }: { id: string; values: Partial<TrainingCourse> }) => {
       await getRepositories().trainingClass.updateCourse(id, {
-        ...(values.code !== undefined ? { code: values.code } : {}),
-        ...(values.name !== undefined ? { name: values.name } : {}),
+        ...(values.code !== undefined ? { code: normalizeClassOrCourseCode(values.code, "K") } : {}),
+        ...(values.name !== undefined ? { name: values.name.trim() } : {}),
         ...(values.description !== undefined ? { description: values.description || null } : {}),
         ...(values.status !== undefined ? { status: values.status } : {}),
         ...(values.start_date !== undefined ? { start_date: values.start_date || null } : {}),
@@ -265,10 +267,11 @@ export function useCreateClass(tenantId: string | null) {
   return useMutation({
     mutationFn: async (v: Partial<TrainingClass>) => {
       if (!tenantId) throw new Error("Chưa có tenant");
+      const cleanCode = normalizeClassOrCourseCode(v.code!, "LOP");
       await getRepositories().trainingClass.insertClass(tenantId, {
         course_id: v.course_id || null,
-        code: v.code!,
-        name: v.name!,
+        code: cleanCode,
+        name: v.name!.trim(),
         description: v.description || null,
         mode: (v.mode ?? "IN_PERSON") as ClassMode,
         status: (v.status ?? "DRAFT") as ClassStatus,

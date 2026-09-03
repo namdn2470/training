@@ -58,6 +58,7 @@ export function CrudListPage<T extends CrudRow>({
   headerActions,
   onRowClick,
   searchPlaceholder,
+  dialogClassName,
 }: {
   title: string;
   crumbs: { label: string; to?: string }[];
@@ -91,6 +92,7 @@ export function CrudListPage<T extends CrudRow>({
   onRowClick?: (row: T) => void;
   searchPlaceholder?: string;
   tenantId: string | null;
+  dialogClassName?: string;
 }) {
   const { t } = useTranslation();
   const [q, setQ] = useState("");
@@ -304,6 +306,7 @@ export function CrudListPage<T extends CrudRow>({
             <EntityFormDialog
               title={t("common.add", "Thêm mới")}
               fields={addFields}
+              dialogClassName={dialogClassName}
               onSubmit={async (v) => {
                 try {
                   await onCreate(v);
@@ -522,6 +525,7 @@ export function CrudListPage<T extends CrudRow>({
           open
           onOpenChange={(o) => !o && setEditRow(null)}
           hideTrigger
+          dialogClassName={dialogClassName}
           onSubmit={async (v) => {
             try {
               await onUpdate(editRow.id, v);
