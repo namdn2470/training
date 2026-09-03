@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarRange,
   GraduationCap,
@@ -16,15 +16,38 @@ import {
   Calendar,
   Clock,
   Search,
+  Check,
+  X,
+  Edit2,
+  Trash2,
+  Loader2,
+  AlertCircle,
+  Link as LinkIcon,
+  Tag,
 } from "lucide-react";
 import { toast } from "sonner";
-import { DataTable, type Column } from "@/components/app/DataTable";
-import { EntityFormDialog, type FieldDef } from "@/components/app/EntityFormDialog";
-import { EditButton, DeleteButton } from "@/components/app/RowActions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/features/auth/use-auth";
 import { useOrganizationContext } from "@/features/organization/use-organization";
@@ -48,185 +71,23 @@ import {
   useFeePolicyTiers,
 } from "./FeePolicyConfigDialog";
 
-export const SAMPLE_COURSES_DATA = [
-  {
-    code: "K-BS-2026",
-    name: "Khóa đào tạo Bác sĩ chuyên khoa & Lâm sàng",
-    status: "OPEN" as const,
-    start_date: "2026-09-01",
-    end_date: "2027-05-31",
-    description: "Chương trình đào tạo Bác sĩ chuyên khoa thực hành lâm sàng (Đơn giá chuẩn: 3.000.000 đ/tháng).",
-    classes: [
-      {
-        code: "BS-NHIETDOI-09T",
-        name: "Bác sĩ thực hành chuyên khoa Bệnh Nhiệt đới (09 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-09-01",
-        end_date: "2027-05-31",
-        registration_deadline: "2026-08-30",
-        total_sessions: 108,
-        total_hours: 324,
-        min_quota: 10,
-        quota: 25,
-        tuition_fee: 27000000,
-        location: "Khoa Bệnh Nhiệt đới & Lâm sàng chuyên sâu",
-        schedule_note: "Thực hành toàn thời gian các ngày trong tuần",
-        public_registration: true,
-      },
-      {
-        code: "BS-SABUNG-06T",
-        name: "Siêu âm bụng tổng quát thực hành cho Bác sĩ (06 tháng)",
-        status: "OPEN" as const,
-        mode: "HYBRID" as const,
-        start_date: "2026-09-01",
-        end_date: "2027-02-28",
-        registration_deadline: "2026-08-30",
-        total_sessions: 80,
-        total_hours: 240,
-        min_quota: 10,
-        quota: 25,
-        tuition_fee: 18000000,
-        location: "Khoa Chẩn đoán hình ảnh & Trung tâm mô phỏng",
-        schedule_note: "Lý thuyết Online & Thực hành Trực tiếp",
-        public_registration: true,
-      },
-      {
-        code: "BS-NOISOIKHOP-03T",
-        name: "Phẫu thuật nội soi khớp cơ bản cho Bác sĩ (03 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-09-01",
-        end_date: "2026-11-30",
-        registration_deadline: "2026-08-30",
-        total_sessions: 36,
-        total_hours: 108,
-        min_quota: 8,
-        quota: 20,
-        tuition_fee: 9000000,
-        location: "Phòng mổ Thực nghiệm Chấn thương Chỉnh hình",
-        schedule_note: "Thứ 6 & Thứ 7 hàng tuần (08:00 - 17:00)",
-        public_registration: true,
-      },
-    ],
-  },
-  {
-    code: "K-DD-2026",
-    name: "Khóa đào tạo Điều dưỡng, Y sĩ & Kỹ thuật viên",
-    status: "OPEN" as const,
-    start_date: "2026-09-01",
-    end_date: "2027-05-31",
-    description: "Chương trình đào tạo kỹ thuật chuyên khoa cho Điều dưỡng, Y sĩ, KTV (Đơn giá chuẩn: 2.000.000 đ/tháng).",
-    classes: [
-      {
-        code: "DD-GMHS-06T",
-        name: "Kỹ thuật Gây mê hồi sức chuyên khoa Điều dưỡng (06 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-09-01",
-        end_date: "2027-02-28",
-        registration_deadline: "2026-08-30",
-        total_sessions: 72,
-        total_hours: 216,
-        min_quota: 15,
-        quota: 30,
-        tuition_fee: 12000000,
-        location: "Khoa Phẫu thuật - Gây mê hồi sức",
-        schedule_note: "Các ngày trong tuần theo ca kíp bệnh viện",
-        public_registration: true,
-      },
-      {
-        code: "DD-BOBOT-03T",
-        name: "Kỹ thuật bó bột & Bất động gãy xương cho Điều dưỡng (03 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-09-01",
-        end_date: "2026-11-30",
-        registration_deadline: "2026-08-30",
-        total_sessions: 36,
-        total_hours: 108,
-        min_quota: 15,
-        quota: 35,
-        tuition_fee: 6000000,
-        location: "Phòng Bột - Khoa Khám bệnh & Cấp cứu",
-        schedule_note: "Tối Thứ 2, 4, 6 (18:00 - 20:30)",
-        public_registration: true,
-      },
-    ],
-  },
-  {
-    code: "K-SV-2026",
-    name: "Khóa thực tập Sinh viên Y Dược & Học viên nội trú",
-    status: "OPEN" as const,
-    start_date: "2026-09-01",
-    end_date: "2027-02-28",
-    description: "Chương trình thực tập lâm sàng tốt nghiệp và định hướng chuyên khoa (Đơn giá chuẩn: 1.500.000 đ/tháng).",
-    classes: [
-      {
-        code: "SV-NOIKHOA-06T",
-        name: "Thực hành Lâm sàng Nội khoa toàn diện (06 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-09-01",
-        end_date: "2027-02-28",
-        registration_deadline: "2026-08-30",
-        total_sessions: 80,
-        total_hours: 240,
-        min_quota: 20,
-        quota: 50,
-        tuition_fee: 9000000,
-        location: "Khối Nội Tim mạch, Hô hấp, Tiêu hóa",
-        schedule_note: "Luân phiên theo các khoa phòng nội",
-        public_registration: true,
-      },
-    ],
-  },
-  {
-    code: "K-1816-2026",
-    name: "Khóa đào tạo Chuyên sâu & Chuyển giao gói kỹ thuật (Đề án 1816)",
-    status: "OPEN" as const,
-    start_date: "2026-10-01",
-    end_date: "2027-06-30",
-    description: "Chương trình chỉ đạo tuyến và chuyển giao gói kỹ thuật cao (Đơn giá chuẩn: 5.000.000 đ/tháng).",
-    classes: [
-      {
-        code: "1816-TIMMACH-06T",
-        name: "Chuyển giao kỹ thuật Can thiệp Tim mạch & Đặt Stent (06 tháng)",
-        status: "OPEN" as const,
-        mode: "IN_PERSON" as const,
-        start_date: "2026-10-01",
-        end_date: "2027-03-31",
-        registration_deadline: "2026-09-20",
-        total_sessions: 90,
-        total_hours: 270,
-        min_quota: 4,
-        quota: 10,
-        tuition_fee: 30000000,
-        location: "Phòng Can thiệp Tim mạch (Cathlab)",
-        schedule_note: "Cầm tay chỉ việc trực tiếp trong phòng mổ",
-        public_registration: true,
-      },
-    ],
-  },
-];
-
 const STATUS_OPTS: { value: ClassStatus; label: string }[] = [
-  { value: "DRAFT", label: "Nháp" },
   { value: "OPEN", label: "Mở đăng ký" },
-  { value: "CLOSED", label: "Đóng đăng ký" },
   { value: "IN_PROGRESS", label: "Đang diễn ra" },
+  { value: "DRAFT", label: "Nháp" },
+  { value: "CLOSED", label: "Đóng đăng ký" },
   { value: "COMPLETED", label: "Kết thúc" },
   { value: "CANCELLED", label: "Đã huỷ" },
 ];
 
 const MODE_OPTS: { value: ClassMode; label: string }[] = [
-  { value: "IN_PERSON", label: "Trực tiếp" },
-  { value: "ONLINE", label: "Trực tuyến" },
-  { value: "HYBRID", label: "Kết hợp" },
+  { value: "IN_PERSON", label: "Trực tiếp tại Bệnh viện" },
+  { value: "HYBRID", label: "Kết hợp (Lý thuyết Online + Thực hành BV)" },
+  { value: "ONLINE", label: "Trực tuyến (E-learning)" },
 ];
 
 const statusColor: Record<string, string> = {
-  DRAFT: "bg-muted text-muted-foreground",
+  DRAFT: "bg-muted text-muted-foreground border-muted-foreground/30",
   OPEN: "bg-info/10 text-info border-info/30",
   CLOSED: "bg-warning/10 text-warning border-warning/30",
   IN_PROGRESS: "bg-primary/10 text-primary border-primary/30",
@@ -236,154 +97,611 @@ const statusColor: Record<string, string> = {
 
 const statusLabel = (s: string) => STATUS_OPTS.find((o) => o.value === s)?.label ?? s;
 
-/* ---------------- Fields Khóa Đào Tạo ---------------- */
+/* =========================================================================
+   DIALOG THÊM / CHỈNH SỬA KHÓA ĐÀO TẠO
+   ========================================================================= */
+interface CourseFormState {
+  code: string;
+  name: string;
+  status: ClassStatus;
+  start_date: string;
+  end_date: string;
+  description: string;
+}
 
-const COURSE_FIELDS: FieldDef[] = [
-  { name: "sec_general", label: "1. Thông tin khoá đào tạo", type: "section" },
-  { name: "code", label: "Mã khoá đào tạo *", required: true, colSpan: 1, placeholder: "K-BS-2026" },
-  { name: "name", label: "Tên khoá đào tạo *", required: true, colSpan: 1, placeholder: "Khóa đào tạo Bác sĩ chuyên khoa" },
-  {
-    name: "status",
-    label: "Trạng thái",
-    type: "select",
-    colSpan: 1,
-    defaultValue: "OPEN",
-    options: STATUS_OPTS,
-  },
-  { name: "sec_time", label: "2. Thời gian diễn ra khoá học", type: "section" },
-  { name: "start_date", label: "Từ ngày (Khai giảng khóa)", type: "date", colSpan: 1 },
-  { name: "end_date", label: "Đến ngày (Kết thúc khóa)", type: "date", colSpan: 1 },
-  { name: "description", label: "Mô tả / Mục tiêu khoá học", type: "textarea", colSpan: 2, placeholder: "Nhập mục tiêu đào tạo, đối tượng học viên và yêu cầu chuyên môn..." },
-];
+function CourseModalDialog({
+  open,
+  onOpenChange,
+  course,
+  onSave,
+  isPending,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  course: TrainingCourse | null;
+  onSave: (values: Partial<TrainingCourse>) => Promise<void>;
+  isPending: boolean;
+}) {
+  const [form, setForm] = useState<CourseFormState>({
+    code: "",
+    name: "",
+    status: "OPEN",
+    start_date: "",
+    end_date: "",
+    description: "",
+  });
 
-function courseToValues(c: TrainingCourse): Record<string, string> {
-  return {
-    code: c.code ?? "",
-    name: c.name ?? "",
-    status: c.status ?? "OPEN",
-    start_date: c.start_date ?? "",
-    end_date: c.end_date ?? "",
-    description: c.description ?? "",
+  useEffect(() => {
+    if (open) {
+      if (course) {
+        setForm({
+          code: course.code ?? "",
+          name: course.name ?? "",
+          status: (course.status as ClassStatus) ?? "OPEN",
+          start_date: course.start_date ?? "",
+          end_date: course.end_date ?? "",
+          description: course.description ?? "",
+        });
+      } else {
+        setForm({
+          code: "",
+          name: "",
+          status: "OPEN",
+          start_date: "",
+          end_date: "",
+          description: "",
+        });
+      }
+    }
+  }, [open, course]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.code.trim()) {
+      toast.error("Vui lòng nhập Mã khoá đào tạo");
+      return;
+    }
+    if (!form.name.trim()) {
+      toast.error("Vui lòng nhập Tên khoá đào tạo");
+      return;
+    }
+    if (form.start_date && form.end_date && form.end_date < form.start_date) {
+      toast.error("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu");
+      return;
+    }
+
+    await onSave({
+      code: form.code.trim(),
+      name: form.name.trim(),
+      status: form.status,
+      start_date: form.start_date || null,
+      end_date: form.end_date || null,
+      description: form.description.trim() || null,
+    });
   };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <BookOpen className="size-4 text-primary" />
+            {course ? `Chỉnh Sửa Khóa Đào Tạo: ${course.code}` : "Thêm Khóa Đào Tạo Mới"}
+          </DialogTitle>
+          <DialogDescription className="text-xs">
+            Cấu hình thông tin khóa đào tạo bao quát (Mã khóa, tên khóa, thời gian đào tạo).
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold">Mã khoá đào tạo *</Label>
+              <Input
+                value={form.code}
+                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
+                placeholder="VD: K-BS-2026"
+                className="h-8 text-xs font-mono font-semibold"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold">Trạng thái khóa</Label>
+              <Select
+                value={form.status}
+                onValueChange={(v) => setForm((f) => ({ ...f, status: v as ClassStatus }))}
+              >
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_OPTS.map((o) => (
+                    <SelectItem key={o.value} value={o.value} className="text-xs">
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1 col-span-2">
+              <Label className="text-xs font-semibold">Tên khoá đào tạo *</Label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="VD: Khóa đào tạo Bác sĩ chuyên khoa & Thực hành lâm sàng năm 2026"
+                className="h-8 text-xs font-medium"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold">Từ ngày (Khai giảng)</Label>
+              <Input
+                type="date"
+                value={form.start_date}
+                onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
+                className="h-8 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold">Đến ngày (Kết thúc)</Label>
+              <Input
+                type="date"
+                value={form.end_date}
+                onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))}
+                className="h-8 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1 col-span-2">
+              <Label className="text-xs font-semibold">Mô tả / Mục tiêu đào tạo</Label>
+              <Textarea
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                placeholder="Nhập tóm tắt mục tiêu, đối tượng tham gia khóa học..."
+                className="text-xs resize-y"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 pt-2 border-t">
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs">
+              Huỷ
+            </Button>
+            <Button type="submit" size="sm" disabled={isPending} className="text-xs gap-1 bg-primary text-primary-foreground font-bold">
+              {isPending && <Loader2 className="size-3.5 animate-spin" />}
+              {course ? "Lưu thay đổi" : "Tạo khóa đào tạo"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
-function parseCourse(v: Record<string, string>): Partial<TrainingCourse> {
-  if (v.start_date && v.end_date && v.end_date < v.start_date)
-    throw new Error("Ngày kết thúc khoá phải sau hoặc bằng ngày bắt đầu.");
-  return {
-    code: v.code,
-    name: v.name,
-    status: (v.status || "OPEN") as ClassStatus,
-    start_date: v.start_date || null,
-    end_date: v.end_date || null,
-    description: v.description || null,
+/* =========================================================================
+   DIALOG THÊM / CHỈNH SỬA LỚP HỌC (HIỂN THỊ ĐẦY ĐỦ 100% DỮ LIỆU ĐÃ CHỌN)
+   ========================================================================= */
+interface ClassFormState {
+  course_id: string;
+  code: string;
+  name: string;
+  status: ClassStatus;
+  mode: ClassMode;
+  start_date: string;
+  end_date: string;
+  registration_deadline: string;
+  location: string;
+  total_sessions: number;
+  total_hours: number;
+  schedule_note: string;
+  tuition_fee: number;
+  min_quota: number;
+  quota: number;
+  public_registration: boolean;
+}
+
+function ClassModalDialog({
+  open,
+  onOpenChange,
+  classItem,
+  defaultCourseId,
+  courses,
+  onSave,
+  isPending,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  classItem: TrainingClass | null;
+  defaultCourseId: string | null;
+  courses: TrainingCourse[];
+  onSave: (values: Partial<TrainingClass>) => Promise<void>;
+  isPending: boolean;
+}) {
+  const [form, setForm] = useState<ClassFormState>({
+    course_id: "",
+    code: "",
+    name: "",
+    status: "OPEN",
+    mode: "IN_PERSON",
+    start_date: "",
+    end_date: "",
+    registration_deadline: "",
+    location: "",
+    total_sessions: 0,
+    total_hours: 0,
+    schedule_note: "",
+    tuition_fee: 0,
+    min_quota: 10,
+    quota: 30,
+    public_registration: true,
+  });
+
+  // Load đầy đủ thông tin khi mở form
+  useEffect(() => {
+    if (open) {
+      if (classItem) {
+        setForm({
+          course_id: classItem.course_id ?? "__none",
+          code: classItem.code ?? "",
+          name: classItem.name ?? "",
+          status: (classItem.status as ClassStatus) ?? "OPEN",
+          mode: (classItem.mode as ClassMode) ?? "IN_PERSON",
+          start_date: classItem.start_date ?? "",
+          end_date: classItem.end_date ?? "",
+          registration_deadline: classItem.registration_deadline ?? "",
+          location: classItem.location ?? "",
+          total_sessions: Number(classItem.total_sessions || 0),
+          total_hours: Number(classItem.total_hours || 0),
+          schedule_note: classItem.schedule_note ?? "",
+          tuition_fee: Number(classItem.tuition_fee || 0),
+          min_quota: Number(classItem.min_quota || 0),
+          quota: Number(classItem.quota || 30),
+          public_registration: Boolean(classItem.public_registration !== false),
+        });
+      } else {
+        setForm({
+          course_id: defaultCourseId || (courses[0]?.id ?? "__none"),
+          code: "",
+          name: "",
+          status: "OPEN",
+          mode: "IN_PERSON",
+          start_date: "",
+          end_date: "",
+          registration_deadline: "",
+          location: "",
+          total_sessions: 0,
+          total_hours: 0,
+          schedule_note: "",
+          tuition_fee: 0,
+          min_quota: 10,
+          quota: 30,
+          public_registration: true,
+        });
+      }
+    }
+  }, [open, classItem, defaultCourseId, courses]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.code.trim()) {
+      toast.error("Vui lòng nhập Mã lớp học");
+      return;
+    }
+    if (!form.name.trim()) {
+      toast.error("Vui lòng nhập Tên lớp học chuyên môn");
+      return;
+    }
+    if (form.start_date && form.end_date && form.end_date < form.start_date) {
+      toast.error("Ngày kết thúc lớp phải sau hoặc bằng ngày khai giảng");
+      return;
+    }
+    if (form.min_quota > 0 && form.quota > 0 && form.min_quota > form.quota) {
+      toast.error("Sĩ số tối thiểu không được lớn hơn sĩ số tối đa");
+      return;
+    }
+
+    const assignedCourseId = form.course_id === "__none" ? null : form.course_id || null;
+
+    await onSave({
+      course_id: assignedCourseId,
+      code: form.code.trim(),
+      name: form.name.trim(),
+      status: form.status,
+      mode: form.mode,
+      start_date: form.start_date || null,
+      end_date: form.end_date || null,
+      registration_deadline: form.registration_deadline || null,
+      location: form.location.trim() || null,
+      total_sessions: Number(form.total_sessions || 0),
+      total_hours: Number(form.total_hours || 0),
+      schedule_note: form.schedule_note.trim() || null,
+      tuition_fee: Number(form.tuition_fee || 0),
+      min_quota: Number(form.min_quota || 0),
+      quota: Number(form.quota || 0),
+      public_registration: form.public_registration,
+    });
   };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <GraduationCap className="size-4 text-primary" />
+            {classItem ? `Chỉnh Sửa Chi Tiết Lớp Học: ${classItem.code}` : "Thêm Lớp Học Chuyên Môn Mới"}
+          </DialogTitle>
+          <DialogDescription className="text-xs">
+            Cấu hình thông tin lớp đào tạo, gán khóa học, học phí, lịch học và sĩ số.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+          {/* PHẦN 1: GÁN KHÓA & THÔNG TIN CƠ BẢN */}
+          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
+            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
+              1. Khóa đào tạo & Thông tin chung
+            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1 sm:col-span-2">
+                <Label className="text-xs font-semibold flex items-center justify-between">
+                  <span>Gán vào Khóa đào tạo: *</span>
+                  {form.course_id === "__none" && (
+                    <span className="text-[10px] text-amber-600 font-normal">Chưa gán vào khóa nào</span>
+                  )}
+                </Label>
+                <Select
+                  value={form.course_id}
+                  onValueChange={(v) => setForm((f) => ({ ...f, course_id: v }))}
+                >
+                  <SelectTrigger className="h-8 text-xs font-semibold">
+                    <SelectValue placeholder="— Chọn khóa đào tạo —" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none" className="text-xs text-muted-foreground italic">
+                      — Chưa gán vào khóa nào (Lớp độc lập) —
+                    </SelectItem>
+                    {courses.map((c) => (
+                      <SelectItem key={c.id} value={c.id} className="text-xs font-medium">
+                        {c.code} — {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Mã lớp học *</Label>
+                <Input
+                  value={form.code}
+                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
+                  placeholder="VD: BS-NHIETDOI-09T"
+                  className="h-8 text-xs font-mono font-semibold"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Hình thức đào tạo *</Label>
+                <Select
+                  value={form.mode}
+                  onValueChange={(v) => setForm((f) => ({ ...f, mode: v as ClassMode }))}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MODE_OPTS.map((o) => (
+                      <SelectItem key={o.value} value={o.value} className="text-xs">
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <Label className="text-xs font-semibold">Tên lớp học chuyên môn *</Label>
+                <Input
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="VD: Bác sĩ thực hành chuyên khoa Bệnh Nhiệt đới (09 tháng)"
+                  className="h-8 text-xs font-medium"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Trạng thái lớp</Label>
+                <Select
+                  value={form.status}
+                  onValueChange={(v) => setForm((f) => ({ ...f, status: v as ClassStatus }))}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_OPTS.map((o) => (
+                      <SelectItem key={o.value} value={o.value} className="text-xs">
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Địa điểm / Khoa phòng thực hành</Label>
+                <Input
+                  value={form.location}
+                  onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                  placeholder="VD: Khoa Bệnh Nhiệt đới & Nhà mổ"
+                  className="h-8 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* PHẦN 2: THỜI GIAN & LỊCH HỌC */}
+          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
+            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
+              2. Thời gian đào tạo & Lịch học
+            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Ngày khai giảng</Label>
+                <Input
+                  type="date"
+                  value={form.start_date}
+                  onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Ngày kết thúc</Label>
+                <Input
+                  type="date"
+                  value={form.end_date}
+                  onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))}
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Hạn chót đăng ký</Label>
+                <Input
+                  type="date"
+                  value={form.registration_deadline}
+                  onChange={(e) => setForm((f) => ({ ...f, registration_deadline: e.target.value }))}
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Số buổi học</Label>
+                <Input
+                  type="number"
+                  value={form.total_sessions || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, total_sessions: Number(e.target.value) }))}
+                  placeholder="VD: 108"
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Tổng số giờ (Tiết CME)</Label>
+                <Input
+                  type="number"
+                  value={form.total_hours || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, total_hours: Number(e.target.value) }))}
+                  placeholder="VD: 324"
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-3">
+                <Label className="text-xs font-semibold">Lịch học chi tiết</Label>
+                <Input
+                  value={form.schedule_note}
+                  onChange={(e) => setForm((f) => ({ ...f, schedule_note: e.target.value }))}
+                  placeholder="VD: Thực hành toàn thời gian các ngày trong tuần theo ca kíp"
+                  className="h-8 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* PHẦN 3: HỌC PHÍ & SĨ SỐ */}
+          <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
+            <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
+              3. Học phí & Sĩ số
+            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1 sm:col-span-1">
+                <Label className="text-xs font-semibold">Học phí toàn khóa (VNĐ) *</Label>
+                <Input
+                  type="number"
+                  step="100000"
+                  value={form.tuition_fee || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, tuition_fee: Number(e.target.value) }))}
+                  placeholder="VD: 27000000"
+                  className="h-8 text-xs font-semibold text-primary"
+                  required
+                />
+                {form.tuition_fee > 0 && (
+                  <span className="text-[10.5px] font-bold text-emerald-600 block pt-0.5">
+                    = {formatCurrencyVnd(form.tuition_fee)}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Sĩ số tối thiểu</Label>
+                <Input
+                  type="number"
+                  value={form.min_quota || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, min_quota: Number(e.target.value) }))}
+                  placeholder="VD: 10"
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Sĩ số tối đa *</Label>
+                <Input
+                  type="number"
+                  value={form.quota || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, quota: Number(e.target.value) }))}
+                  placeholder="VD: 25"
+                  className="h-8 text-xs font-semibold"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t">
+              <div>
+                <Label htmlFor="sw-pub" className="text-xs font-semibold cursor-pointer">
+                  Mở cổng đăng ký online công khai
+                </Label>
+                <p className="text-[10.5px] text-muted-foreground">
+                  Cho phép học viên tự đăng ký trực tuyến từ trang chủ bệnh viện.
+                </p>
+              </div>
+              <Switch
+                id="sw-pub"
+                checked={form.public_registration}
+                onCheckedChange={(c) => setForm((f) => ({ ...f, public_registration: c }))}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 pt-2 border-t">
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs">
+              Huỷ
+            </Button>
+            <Button type="submit" size="sm" disabled={isPending} className="text-xs gap-1 bg-blue-600 hover:bg-blue-700 text-white font-bold">
+              {isPending && <Loader2 className="size-3.5 animate-spin" />}
+              {classItem ? "Lưu thay đổi lớp học" : "Tạo lớp học mới"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
-/* ---------------- Fields Lớp Trong Khóa ---------------- */
-
-function classToValues(c: TrainingClass): Record<string, string> {
-  return {
-    course_id: c.course_id ?? "",
-    code: c.code ?? "",
-    name: c.name ?? "",
-    status: c.status ?? "OPEN",
-    mode: c.mode ?? "IN_PERSON",
-    start_date: c.start_date ?? "",
-    end_date: c.end_date ?? "",
-    registration_deadline: c.registration_deadline ?? "",
-    total_sessions: String(c.total_sessions ?? 0),
-    total_hours: String(c.total_hours ?? 0),
-    min_quota: String(c.min_quota ?? 0),
-    quota: String(c.quota ?? 0),
-    tuition_fee: String(c.tuition_fee ?? 0),
-    schedule_note: c.schedule_note ?? "",
-    location: c.location ?? "",
-  };
-}
-
-function parseClass(v: Record<string, string>, fallbackCourseId?: string): Partial<TrainingClass> {
-  if (v.start_date && v.end_date && v.end_date < v.start_date)
-    throw new Error("Ngày kết thúc phải sau hoặc bằng ngày khai giảng.");
-  if (v.start_date && v.registration_deadline && v.registration_deadline > v.start_date)
-    throw new Error("Hạn chót đăng ký phải trước hoặc bằng ngày khai giảng.");
-  const minQ = Number(v.min_quota || 0);
-  const maxQ = Number(v.quota || 0);
-  if (minQ > 0 && maxQ > 0 && minQ > maxQ)
-    throw new Error("Sĩ số tối thiểu không được lớn hơn sĩ số tối đa.");
-  return {
-    course_id: v.course_id || fallbackCourseId || null,
-    code: v.code,
-    name: v.name,
-    status: (v.status || "OPEN") as ClassStatus,
-    mode: (v.mode || "IN_PERSON") as ClassMode,
-    start_date: v.start_date || null,
-    end_date: v.end_date || null,
-    registration_deadline: v.registration_deadline || null,
-    total_sessions: Number(v.total_sessions || 0),
-    total_hours: Number(v.total_hours || 0),
-    min_quota: Number(v.min_quota || 0),
-    quota: Number(v.quota || 0),
-    tuition_fee: Number(v.tuition_fee || 0),
-    schedule_note: v.schedule_note || null,
-    location: v.location || null,
-  };
-}
-
-function classFields(courses: TrainingCourse[], preselectedCourseId?: string | null): FieldDef[] {
-  return [
-    { name: "sec_general", label: "1. Khóa đào tạo & Thông tin lớp học", type: "section" },
-    {
-      name: "course_id",
-      label: "Gán vào khoá đào tạo *",
-      type: "select",
-      colSpan: 2,
-      required: true,
-      defaultValue: preselectedCourseId ?? (courses[0]?.id || ""),
-      options: [
-        { value: "", label: "— Chọn khoá đào tạo —" },
-        ...courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` })),
-      ],
-    },
-    { name: "code", label: "Mã lớp học *", required: true, colSpan: 1, placeholder: "VD: BS-NHIETDOI-09T" },
-    { name: "name", label: "Tên lớp học chuyên môn *", required: true, colSpan: 1, placeholder: "VD: Bác sĩ thực hành Bệnh Nhiệt đới" },
-    {
-      name: "status",
-      label: "Trạng thái",
-      type: "select",
-      colSpan: 1,
-      defaultValue: "OPEN",
-      options: STATUS_OPTS,
-    },
-    {
-      name: "mode",
-      label: "Hình thức đào tạo",
-      type: "select",
-      colSpan: 1,
-      defaultValue: "IN_PERSON",
-      options: MODE_OPTS,
-    },
-    { name: "sec_time", label: "2. Thời gian đào tạo & Lịch học", type: "section" },
-    { name: "start_date", label: "Ngày khai giảng", type: "date", colSpan: 1 },
-    { name: "end_date", label: "Ngày kết thúc", type: "date", colSpan: 1 },
-    { name: "registration_deadline", label: "Hạn chót đăng ký", type: "date", colSpan: 1 },
-    { name: "location", label: "Địa điểm / Khoa phòng thực hành", colSpan: 1, placeholder: "VD: Khoa Cấp cứu & Trung tâm Mô phỏng" },
-    { name: "total_sessions", label: "Số buổi học", type: "number", colSpan: 1, defaultValue: 0 },
-    { name: "total_hours", label: "Tổng số giờ (Tiết CME)", type: "number", colSpan: 1, defaultValue: 0 },
-    {
-      name: "schedule_note",
-      label: "Lịch học chi tiết",
-      type: "textarea",
-      colSpan: 2,
-      placeholder: "VD: Thứ 2-4-6 (18:00–21:00) hoặc thực hành toàn thời gian",
-    },
-    { name: "sec_fee", label: "3. Học phí & Định mức sĩ số", type: "section" },
-    { name: "tuition_fee", label: "Học phí toàn khóa (VNĐ) *", type: "number", colSpan: 1, defaultValue: 0, placeholder: "VD: 18000000" },
-    { name: "min_quota", label: "Sĩ số tối thiểu", type: "number", colSpan: 1, defaultValue: 10 },
-    { name: "quota", label: "Sĩ số tối đa *", type: "number", colSpan: 1, defaultValue: 30 },
-  ];
-}
-
+/* =========================================================================
+   COMPONENT CHÍNH: TRAINING CLASSES ADMIN TAB
+   ========================================================================= */
 export function TrainingClassesAdminTab() {
   const { user } = useAuth();
   const orgCtx = useOrganizationContext(user?.id ?? null);
@@ -402,13 +720,17 @@ export function TrainingClassesAdminTab() {
   const [q, setQ] = useState("");
   const [activeTab, setActiveTab] = useState<"courses" | "all_classes">("courses");
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
-  
-  const [openCourse, setOpenCourse] = useState(false);
+
+  // State quản lý Course Dialog
+  const [openCourseModal, setOpenCourseModal] = useState(false);
   const [editingCourse, setEditingCourse] = useState<TrainingCourse | null>(null);
-  
-  const [openClass, setOpenClass] = useState(false);
-  const [preselectedCourseIdForClass, setPreselectedCourseIdForClass] = useState<string | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState<TrainingCourse | null>(null);
+
+  // State quản lý Class Dialog
+  const [openClassModal, setOpenClassModal] = useState(false);
+  const [preselectedCourseId, setPreselectedCourseId] = useState<string | null>(null);
   const [editingClass, setEditingClass] = useState<TrainingClass | null>(null);
+  const [deletingClass, setDeletingClass] = useState<TrainingClass | null>(null);
 
   const classesByCourse = useMemo(() => {
     const map = new Map<string, TrainingClass[]>();
@@ -445,9 +767,76 @@ export function TrainingClassesAdminTab() {
     setExpandedCourses(new Set());
   };
 
+  // Mở modal thêm lớp
   const handleOpenAddClass = (courseId?: string) => {
-    setPreselectedCourseIdForClass(courseId ?? (courseList.data?.[0]?.id || null));
-    setOpenClass(true);
+    setEditingClass(null);
+    setPreselectedCourseId(courseId ?? (courses[0]?.id || null));
+    setOpenClassModal(true);
+  };
+
+  // Mở modal sửa lớp
+  const handleOpenEditClass = (cls: TrainingClass) => {
+    setEditingClass(cls);
+    setPreselectedCourseId(cls.course_id ?? null);
+    setOpenClassModal(true);
+  };
+
+  // Lưu Khóa Đào Tạo
+  const handleSaveCourse = async (values: Partial<TrainingCourse>) => {
+    try {
+      if (editingCourse) {
+        await updateCourse.mutateAsync({ id: editingCourse.id, values });
+        toast.success("✅ Đã cập nhật khoá đào tạo thành công!");
+      } else {
+        await createCourse.mutateAsync(values);
+        toast.success("✅ Đã tạo khoá đào tạo mới thành công!");
+      }
+      setOpenCourseModal(false);
+      setEditingCourse(null);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  // Lưu Lớp Học
+  const handleSaveClass = async (values: Partial<TrainingClass>) => {
+    try {
+      if (editingClass) {
+        await updateClass.mutateAsync({ id: editingClass.id, values });
+        toast.success("✅ Đã cập nhật lớp học thành công!");
+      } else {
+        await createClass.mutateAsync(values);
+        toast.success("✅ Đã tạo lớp học mới thành công!");
+      }
+      setOpenClassModal(false);
+      setEditingClass(null);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  // Xóa Khóa
+  const handleConfirmDeleteCourse = async () => {
+    if (!deletingCourse) return;
+    try {
+      await deleteCourse.mutateAsync(deletingCourse.id);
+      toast.success("Đã xoá khoá đào tạo");
+      setDeletingCourse(null);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  // Xóa Lớp
+  const handleConfirmDeleteClass = async () => {
+    if (!deletingClass) return;
+    try {
+      await deleteClass.mutateAsync(deletingClass.id);
+      toast.success("Đã xoá lớp học");
+      setDeletingClass(null);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const { tiers } = useFeePolicyTiers();
@@ -547,7 +936,10 @@ export function TrainingClassesAdminTab() {
 
             {/* Nút THÊM KHÓA */}
             <Button
-              onClick={() => setOpenCourse(true)}
+              onClick={() => {
+                setEditingCourse(null);
+                setOpenCourseModal(true);
+              }}
               variant="outline"
               size="sm"
               className="h-9 text-xs font-semibold gap-1.5 border-primary/40 text-primary hover:bg-primary/10"
@@ -605,7 +997,7 @@ export function TrainingClassesAdminTab() {
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
                 Bấm vào nút “Thêm khóa đào tạo” để tạo khóa học mới, sau đó cấu hình các lớp học chuyên môn thuộc khóa.
               </p>
-              <Button onClick={() => setOpenCourse(true)} size="sm" className="gap-1.5 text-xs">
+              <Button onClick={() => setOpenCourseModal(true)} size="sm" className="gap-1.5 text-xs">
                 <Plus className="size-3.5" /> Thêm khóa đào tạo đầu tiên
               </Button>
             </Card>
@@ -614,7 +1006,7 @@ export function TrainingClassesAdminTab() {
           {/* DANH SÁCH TỪNG KHÓA ĐÀO TẠO & CÁC LỚP THUỘC KHÓA */}
           {courses.map((course) => {
             const courseClasses = classesByCourse.get(course.id) ?? [];
-            const isExpanded = expandedCourses.has(course.id) || courses.length <= 3;
+            const isExpanded = expandedCourses.has(course.id) || courses.length <= 4;
 
             return (
               <Card key={course.id} className="overflow-hidden border shadow-2xs transition-all hover:border-primary/40">
@@ -669,13 +1061,28 @@ export function TrainingClassesAdminTab() {
                         <Plus className="size-3" /> Thêm lớp vào khoá này
                       </Button>
 
-                      <EditButton onClick={() => setEditingCourse(course)} />
-                      <DeleteButton
-                        onConfirm={async () => {
-                          await deleteCourse.mutateAsync(course.id);
-                          toast.success("Đã xoá khoá đào tạo");
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setEditingCourse(course);
+                          setOpenCourseModal(true);
                         }}
-                      />
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        title="Chỉnh sửa khóa"
+                      >
+                        <Edit2 className="size-3.5" />
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setDeletingCourse(course)}
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        title="Xóa khóa"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
                     </div>
                   </div>
                 </CardHeader>
@@ -749,13 +1156,27 @@ export function TrainingClassesAdminTab() {
                                 </td>
                                 <td className="px-4 py-3 text-right">
                                   <div className="flex justify-end gap-1">
-                                    <EditButton onClick={() => setEditingClass(cls)} />
-                                    <DeleteButton
-                                      onConfirm={async () => {
-                                        await deleteClass.mutateAsync(cls.id);
-                                        toast.success("Đã xoá lớp học");
-                                      }}
-                                    />
+                                    {/* NÚT CHỈNH SỬA / XEM CHI TIẾT LỚP */}
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleOpenEditClass(cls)}
+                                      className="h-7 text-xs px-2.5 gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                                      title="Xem & Chỉnh sửa chi tiết lớp"
+                                    >
+                                      <Edit2 className="size-3" /> Sửa lớp
+                                    </Button>
+
+                                    {/* NÚT XÓA LỚP */}
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={() => setDeletingClass(cls)}
+                                      className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                                      title="Xóa lớp học"
+                                    >
+                                      <Trash2 className="size-3" />
+                                    </Button>
                                   </div>
                                 </td>
                               </tr>
@@ -788,15 +1209,17 @@ export function TrainingClassesAdminTab() {
                         <span className="text-muted-foreground text-[11px] ml-2">({formatCurrencyVnd(cls.tuition_fee)})</span>
                       </div>
                       <div className="flex gap-1">
-                        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setEditingClass(cls)}>
+                        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleOpenEditClass(cls)}>
                           Gán vào khóa
                         </Button>
-                        <DeleteButton
-                          onConfirm={async () => {
-                            await deleteClass.mutateAsync(cls.id);
-                            toast.success("Đã xoá lớp");
-                          }}
-                        />
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => setDeletingClass(cls)}
+                          className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="size-3" />
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -858,7 +1281,7 @@ export function TrainingClassesAdminTab() {
                           <td className="px-4 py-3 font-semibold text-primary">
                             {formatCurrencyVnd(cls.tuition_fee)}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 font-medium">
                             {cls.quota} học viên
                           </td>
                           <td className="px-4 py-3">
@@ -868,13 +1291,22 @@ export function TrainingClassesAdminTab() {
                           </td>
                           <td className="px-4 py-3 text-right">
                             <div className="flex justify-end gap-1">
-                              <EditButton onClick={() => setEditingClass(cls)} />
-                              <DeleteButton
-                                onConfirm={async () => {
-                                  await deleteClass.mutateAsync(cls.id);
-                                  toast.success("Đã xoá lớp học");
-                                }}
-                              />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenEditClass(cls)}
+                                className="h-7 text-xs px-2.5 gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                              >
+                                <Edit2 className="size-3" /> Sửa lớp
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => setDeletingClass(cls)}
+                                className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                              >
+                                <Trash2 className="size-3" />
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -888,66 +1320,83 @@ export function TrainingClassesAdminTab() {
         </TabsContent>
       </Tabs>
 
-      {/* DIALOG THÊM KHÓA ĐÀO TẠO */}
-      <EntityFormDialog
-        open={openCourse}
-        onOpenChange={setOpenCourse}
-        title="Thêm Khóa Đào Tạo Mới"
-        hideTrigger
-        fields={COURSE_FIELDS}
-        onSubmit={async (v) => {
-          await createCourse.mutateAsync(parseCourse(v));
-          toast.success("✅ Đã tạo khoá đào tạo thành công!");
-        }}
+      {/* DIALOG THÊM / SỬA KHÓA ĐÀO TẠO */}
+      <CourseModalDialog
+        open={openCourseModal}
+        onOpenChange={setOpenCourseModal}
+        course={editingCourse}
+        onSave={handleSaveCourse}
+        isPending={createCourse.isPending || updateCourse.isPending}
       />
 
-      {/* DIALOG SỬA KHÓA ĐÀO TẠO */}
-      <EntityFormDialog
-        open={editingCourse !== null}
-        onOpenChange={(o) => !o && setEditingCourse(null)}
-        title={`Chỉnh Sửa Khóa Đào Tạo: ${editingCourse?.code ?? ""}`}
-        hideTrigger
-        fields={COURSE_FIELDS}
-        initialValues={editingCourse ? courseToValues(editingCourse) : undefined}
-        onSubmit={async (v) => {
-          if (!editingCourse) return;
-          await updateCourse.mutateAsync({ id: editingCourse.id, values: parseCourse(v) });
-          toast.success("✅ Đã cập nhật khoá đào tạo thành công!");
-          setEditingCourse(null);
-        }}
+      {/* DIALOG THÊM / SỬA CHI TIẾT LỚP HỌC (NẠP ĐẦY ĐỦ 100% THÔNG TIN LỚP ĐÃ CHỌN) */}
+      <ClassModalDialog
+        open={openClassModal}
+        onOpenChange={setOpenClassModal}
+        classItem={editingClass}
+        defaultCourseId={preselectedCourseId}
+        courses={courses}
+        onSave={handleSaveClass}
+        isPending={createClass.isPending || updateClass.isPending}
       />
 
-      {/* DIALOG THÊM LỚP HỌC VÀO KHÓA */}
-      <EntityFormDialog
-        open={openClass}
-        onOpenChange={setOpenClass}
-        title="Thêm Lớp Học Mới Thuộc Khóa Đào Tạo"
-        hideTrigger
-        fields={classFields(courseList.data ?? [], preselectedCourseIdForClass)}
-        onSubmit={async (v) => {
-          await createClass.mutateAsync(parseClass(v, preselectedCourseIdForClass ?? ""));
-          toast.success("✅ Đã tạo lớp học thành công!");
-        }}
-      />
+      {/* MODAL XÁC NHẬN XÓA KHÓA */}
+      <Dialog open={!!deletingCourse} onOpenChange={(v) => !v && setDeletingCourse(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
+              <Trash2 className="size-4" /> Xóa Khóa Đào Tạo
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Bạn có chắc chắn muốn xóa khóa đào tạo <strong>{deletingCourse?.code} — {deletingCourse?.name}</strong>? Thao tác này không thể hoàn tác.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" size="sm" onClick={() => setDeletingCourse(null)} className="text-xs">
+              Hủy
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleConfirmDeleteCourse}
+              disabled={deleteCourse.isPending}
+              className="text-xs"
+            >
+              {deleteCourse.isPending && <Loader2 className="size-3.5 animate-spin mr-1" />}
+              Xác nhận xóa
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      {/* DIALOG SỬA LỚP HỌC */}
-      <EntityFormDialog
-        open={editingClass !== null}
-        onOpenChange={(o) => !o && setEditingClass(null)}
-        title={`Cấu Hình Lớp Học: ${editingClass?.code ?? ""}`}
-        hideTrigger
-        fields={classFields(courseList.data ?? [], editingClass?.course_id)}
-        initialValues={editingClass ? classToValues(editingClass) : undefined}
-        onSubmit={async (v) => {
-          if (!editingClass) return;
-          await updateClass.mutateAsync({
-            id: editingClass.id,
-            values: parseClass(v, editingClass.course_id ?? preselectedCourseIdForClass ?? ""),
-          });
-          toast.success("✅ Đã cập nhật lớp học thành công!");
-          setEditingClass(null);
-        }}
-      />
+      {/* MODAL XÁC NHẬN XÓA LỚP */}
+      <Dialog open={!!deletingClass} onOpenChange={(v) => !v && setDeletingClass(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
+              <Trash2 className="size-4" /> Xóa Lớp Học Chuyên Môn
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Bạn có chắc chắn muốn xóa lớp học <strong>{deletingClass?.code} — {deletingClass?.name}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" size="sm" onClick={() => setDeletingClass(null)} className="text-xs">
+              Hủy
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleConfirmDeleteClass}
+              disabled={deleteClass.isPending}
+              className="text-xs"
+            >
+              {deleteClass.isPending && <Loader2 className="size-3.5 animate-spin mr-1" />}
+              Xác nhận xóa
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
