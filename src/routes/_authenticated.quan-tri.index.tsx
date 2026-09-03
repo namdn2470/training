@@ -84,7 +84,8 @@ import { TrainingClassesAdminTab } from "@/features/admin/TrainingClassesAdminTa
 import { PaymentMethodsAdminTab } from "@/features/admin/PaymentMethodsAdminTab";
 import { EmailConfigAdminTab } from "@/features/admin/EmailConfigAdminTab";
 import { ContractConfigAdminTab } from "@/features/admin/ContractConfigAdminTab";
-import { Bell, Cpu, CalendarRange, CreditCard, Mail, FileSignature } from "lucide-react";
+import { PortalConfigAdminTab } from "@/features/admin/PortalConfigAdminTab";
+import { Bell, Cpu, CalendarRange, CreditCard, Mail, FileSignature, Globe } from "lucide-react";
 
 
 export const Route = createFileRoute("/_authenticated/quan-tri/")({
@@ -1237,6 +1238,9 @@ function Page() {
           <TabsTrigger value="email" className="gap-2">
             <Mail className="size-4" /> Cấu hình Email
           </TabsTrigger>
+          <TabsTrigger value="public_portal" className="gap-2">
+            <Globe className="size-4" /> Cổng công khai
+          </TabsTrigger>
           <TabsTrigger value="jobs" className="gap-2">
             <Cpu className="size-4" /> Background jobs
           </TabsTrigger>
@@ -1280,6 +1284,9 @@ function Page() {
         </TabsContent>
         <TabsContent value="email" className="mt-4">
           <EmailConfigAdminTab />
+        </TabsContent>
+        <TabsContent value="public_portal" className="mt-4">
+          <PortalConfigAdminTab />
         </TabsContent>
         <TabsContent value="jobs" className="mt-4">
           <BackgroundJobsAdminTab />

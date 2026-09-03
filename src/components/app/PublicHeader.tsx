@@ -13,10 +13,15 @@ import {
   Languages,
   PanelLeftClose,
   PanelLeftOpen,
+  Phone,
+  ShieldCheck,
+  Building2,
+  FileCheck2,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,11 +30,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
+import { usePortalConfig } from "@/features/portal/portal-config";
 
 const PUBLIC_MENU = [
-  { to: "/dang-ky", label: "Đăng ký trực tuyến", icon: ClipboardList, exact: true },
-  { to: "/certificate/verify", label: "Chứng chỉ", icon: Award, exact: false },
-  { to: "/dang-ky/tra-cuu", label: "Tra cứu thông tin khóa học", icon: Search, exact: false },
+  { to: "/dang-ky", label: "Đăng ký khóa đào tạo", icon: ClipboardList, exact: true },
+  { to: "/certificate/verify", label: "Tra cứu chứng nhận", icon: Award, exact: false },
+  { to: "/dang-ky/tra-cuu", label: "Tra cứu hồ sơ & Học phí", icon: Search, exact: false },
 ] as const;
 
 function isActivePath(pathname: string, to: string, exact: boolean) {
@@ -39,40 +45,47 @@ function isActivePath(pathname: string, to: string, exact: boolean) {
 
 function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation();
+  const config = usePortalConfig();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hasActive = PUBLIC_MENU.some((m) => isActivePath(pathname, m.to, m.exact));
-  const [open, setOpen] = useState<boolean>(hasActive);
+  const [open, setOpen] = useState<boolean>(true);
 
   return (
     <>
+      {/* Brand Header */}
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center border-b border-sidebar-border",
-          collapsed ? "justify-center px-2" : "gap-2.5 px-4",
+          "flex h-20 shrink-0 items-center border-b border-sidebar-border bg-sidebar/95 px-3 backdrop-blur",
+          collapsed ? "justify-center px-2" : "gap-2.5 px-3.5",
         )}
       >
         <Link to="/dang-ky" className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm">
             <HeartPulse className="size-5" />
           </div>
           {!collapsed && (
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-sm font-semibold text-sidebar-foreground">
-                {t("app.name")}
+              <div className="truncate text-xs font-black uppercase tracking-tight text-sidebar-foreground">
+                {config.hospitalName || "BV Đa Khoa TW Cần Thơ"}
               </div>
-              <div className="truncate text-[11px] text-muted-foreground">
-                Cổng đào tạo trực tuyến
+              <div className="truncate text-[11px] font-semibold text-primary">
+                {config.subTitle || "Trung Tâm Đào Tạo & CĐT"}
+              </div>
+              <div className="truncate text-[9.5px] font-mono text-muted-foreground mt-0.5">
+                {config.facilityCode || "Mã BYT: C01.27"}
               </div>
             </div>
           )}
         </Link>
       </div>
+
+      {/* Navigation Menu */}
       <nav className={cn("flex-1 space-y-1 overflow-y-auto", collapsed ? "p-2" : "p-3")}>
         {collapsed ? (
           <div className="group/menu relative">
             <button
               className={cn(
-                "flex w-full items-center justify-center rounded-md px-3 py-2.5 transition-colors",
+                "flex w-full items-center justify-center rounded-lg px-3 py-2.5 transition-colors",
                 hasActive
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-sidebar-foreground/80 hover:bg-sidebar-accent",
@@ -81,9 +94,9 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
             >
               <GraduationCap className="size-5" />
             </button>
-            <div className="absolute left-full top-0 z-50 ml-1.5 hidden min-w-[13rem] flex-col rounded-lg border border-border bg-popover p-1.5 shadow-lg group-hover/menu:flex">
-              <div className="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Đào tạo
+            <div className="absolute left-full top-0 z-50 ml-1.5 hidden min-w-[14rem] flex-col rounded-xl border border-border bg-popover p-2 shadow-xl group-hover/menu:flex">
+              <div className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Cổng Đào Tạo Y Khoa
               </div>
               {PUBLIC_MENU.map((m) => {
                 const active = isActivePath(pathname, m.to, m.exact);
@@ -92,9 +105,9 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
                     key={m.to}
                     to={m.to}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                      "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
                       active
-                        ? "bg-primary/10 font-medium text-primary"
+                        ? "bg-primary/10 font-bold text-primary"
                         : "text-popover-foreground hover:bg-muted",
                     )}
                   >
@@ -106,42 +119,62 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
             </div>
           </div>
         ) : (
-          <div>
-            <button
-              onClick={() => setOpen(!open)}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent"
-            >
-              <GraduationCap className="size-4" />
-              <span className="flex-1 text-left">Đào tạo</span>
-              <ChevronDown
-                className={cn("size-4 transition-transform", open ? "rotate-0" : "-rotate-90")}
-              />
-            </button>
-            {open && (
-              <div className="ml-3 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
-                {PUBLIC_MENU.map((m) => {
-                  const active = isActivePath(pathname, m.to, m.exact);
-                  return (
-                    <Link
-                      key={m.to}
-                      to={m.to}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
-                        active
-                          ? "bg-primary/10 font-medium text-primary"
-                          : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                      )}
-                    >
-                      <m.icon className="size-4" />
-                      <span>{m.label}</span>
-                    </Link>
-                  );
-                })}
+          <div className="space-y-3">
+            <div className="px-2 pt-1 pb-0 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
+              Dịch vụ đào tạo trực tuyến
+            </div>
+
+            <div className="space-y-1">
+              {PUBLIC_MENU.map((m) => {
+                const active = isActivePath(pathname, m.to, m.exact);
+                return (
+                  <Link
+                    key={m.to}
+                    to={m.to}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all",
+                      active
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                    )}
+                  >
+                    <m.icon className="size-4 shrink-0" />
+                    <span>{m.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Banner hỗ trợ trong Sidebar */}
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs space-y-2 mt-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-primary">
+                <Phone className="size-3.5" /> Hotline Tuyển Sinh:
               </div>
-            )}
+              <a
+                href={`tel:${config.hotline.split("—")[0].trim()}`}
+                className="font-bold text-foreground hover:underline block font-mono text-xs"
+              >
+                {config.hotline}
+              </a>
+              <div className="text-[10px] text-muted-foreground">
+                Tư vấn hồ sơ CME, hợp đồng & học phí 24/7
+              </div>
+            </div>
           </div>
         )}
       </nav>
+
+      {/* Footer Sidebar */}
+      {!collapsed && (
+        <div className="p-3 border-t border-sidebar-border bg-sidebar/50 text-center">
+          <Link
+            to="/auth/login"
+            className="text-[11px] font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            Đăng nhập cán bộ / Giảng viên →
+          </Link>
+        </div>
+      )}
     </>
   );
 }
@@ -154,10 +187,10 @@ function PublicMobileNav({
   onOpenChange: (v: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const config = usePortalConfig();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     onOpenChange(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -171,8 +204,8 @@ function PublicMobileNav({
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="flex w-[17rem] flex-col gap-0 bg-sidebar p-0">
-        <SheetTitle className="sr-only">{t("app.name")}</SheetTitle>
+      <SheetContent side="left" className="flex w-[18rem] flex-col gap-0 bg-sidebar p-0">
+        <SheetTitle className="sr-only">{config.hospitalName}</SheetTitle>
         <PublicSidebarInner collapsed={false} />
       </SheetContent>
     </Sheet>
@@ -191,10 +224,11 @@ function PublicTopbar({
   onMenuOpenChange: (v: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const config = usePortalConfig();
   const { theme, toggle, mounted } = useTheme();
   const setLang = (lng: string) => i18n.changeLanguage(lng);
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border bg-card/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:gap-3 md:px-6 lg:h-16">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-card/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:gap-3 md:px-6">
       <PublicMobileNav open={menuOpen} onOpenChange={onMenuOpenChange} />
       <Button
         variant="ghost"
@@ -205,8 +239,25 @@ function PublicTopbar({
       >
         {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
       </Button>
-      <div className="min-w-0 flex-1 truncate text-sm font-semibold lg:hidden">{t("app.name")}</div>
-      <div className="hidden flex-1 lg:block" />
+
+      {/* Hospital Brand on Topbar */}
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="min-w-0">
+          <div className="truncate text-xs md:text-sm font-black uppercase text-foreground tracking-tight">
+            {config.hospitalName}
+          </div>
+          <div className="truncate text-[10px] md:text-[11px] text-muted-foreground">
+            {config.subTitle} · <span className="text-primary font-semibold">{config.facilityCode}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Hotline Badge on Topbar */}
+      <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+        <Phone className="size-3.5" />
+        <span>Hotline: {config.hotline.split("—")[0].trim()}</span>
+      </div>
+
       <Button
         variant="ghost"
         size="icon"
@@ -215,6 +266,7 @@ function PublicTopbar({
       >
         {mounted && theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
       </Button>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label={t("common.lang")}>
@@ -256,7 +308,6 @@ export function PublicPage({ children }: { children: ReactNode }) {
   );
 }
 
-/** @deprecated kept for backwards-compat imports */
 export function PublicHeader() {
   return null;
 }
