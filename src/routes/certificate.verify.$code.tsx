@@ -18,6 +18,10 @@ import {
   Copy,
   Check,
   ShieldCheck,
+  Globe,
+  ExternalLink,
+  Phone,
+  Building2,
 } from "lucide-react";
 import { getRepositories } from "@/data/repository-provider";
 import type { CertificateVerification } from "@/data/contracts";
@@ -28,6 +32,8 @@ import {
   generateBulkCertificateWindow,
 } from "@/features/training/certificate-html";
 import { CertificateTemplateDialog } from "@/features/training/CertificateTemplateDialog";
+import { usePortalConfig } from "@/features/portal/portal-config";
+import { HospitalLogo } from "@/components/app/HospitalLogo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -35,10 +41,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/certificate/verify/$code")({
   head: ({ params }) => ({
     meta: [
-      { title: `Xác thực chứng nhận ${params.code} — BVĐK Trung ương Cần Thơ` },
+      { title: `Xác thực chứng nhận ${params.code} — BV Đa khoa Trung ương Cần Thơ` },
       {
         name: "description",
-        content: `Tra cứu và xác thực tính hợp lệ của văn bằng/chứng nhận ${params.code} cấp bởi BVĐK Trung ương Cần Thơ.`,
+        content: `Tra cứu và xác thực tính hợp lệ của văn bằng/chứng nhận ${params.code} cấp bởi Bệnh viện Đa khoa Trung ương Cần Thơ.`,
       },
     ],
   }),
@@ -62,6 +68,7 @@ function toCertRow(v: CertificateVerification): CertRow {
 
 function CertificateVerifyPage() {
   const { t } = useTranslation();
+  const config = usePortalConfig();
   const { code } = Route.useParams();
   const [scale, setScale] = useState<number>(0.72);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
@@ -126,34 +133,54 @@ function CertificateVerifyPage() {
     }
   };
 
-  const handleCopyHash = () => {
-    if (!record?.verificationHash) return;
-    navigator.clipboard.writeText(record.verificationHash);
+  const handleCopyLink = () => {
+    if (typeof window === "undefined") return;
+    navigator.clipboard.writeText(window.location.href);
     setCopied(true);
-    toast.success("Đã sao chép mã Hash xác thực SHA-256");
+    toast.success("Đã sao chép liên kết xác thực vào bộ nhớ tạm");
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8 md:py-12">
-      <div className="mx-auto w-full max-w-5xl space-y-6">
-        {/* Header trên cùng */}
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            to="/certificate/verify"
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-semibold"
-          >
-            <ArrowLeft className="size-4" /> Tra cứu chứng nhận khác
-          </Link>
-          <div className="text-xs text-muted-foreground">
-            Cổng Thông Tin Đào Tạo — BVĐK Trung Ương Cần Thơ (Mã C01.27)
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 py-8 px-4">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Header trên cùng & Logo BV ĐKTW Cần Thơ */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-card border shadow-xs">
+          <div className="flex items-center gap-3">
+            <HospitalLogo className="size-11 shrink-0" />
+            <div>
+              <div className="text-xs uppercase font-extrabold text-primary">
+                BỘ Y TẾ — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
+              </div>
+              <div className="text-sm font-bold text-foreground">
+                TRUNG TÂM ĐÀO TẠO & CHỈ ĐẠO TUYẾN (MÃ C01.27)
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/certificate/verify"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-semibold"
+            >
+              <ArrowLeft className="size-4" /> Tra cứu chứng nhận khác
+            </Link>
+
+            <a
+              href={config.websiteUrl || "http://bvtwct.vn/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+            >
+              <Globe className="size-3.5" /> Website bvtwct.vn <ExternalLink className="size-3" />
+            </a>
           </div>
         </div>
 
         {/* Trạng thái xác thực */}
         {q.isLoading && (
           <div className="rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
-            Đang xác thực thông tin văn bằng điện tử...
+            Đang xác thực thông tin văn bằng điện tử từ máy chủ Bệnh viện...
           </div>
         )}
 
@@ -221,40 +248,40 @@ function CertificateVerifyPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={handleCopyHash}
-                  className="h-9 text-xs px-3 gap-1.5"
-                  title="Sao chép Hash xác thực"
+                  onClick={handleCopyLink}
+                  className="h-9 text-xs gap-1.5"
                 >
                   {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
-                  {copied ? "Đã chép SHA-256" : "Mã Hash"}
+                  {copied ? "Đã sao chép" : "Sao chép link"}
                 </Button>
+
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setDialogOpen(true)}
-                  className="h-9 text-xs px-3 gap-1.5"
+                  className="h-9 text-xs gap-1.5"
                 >
                   <Maximize2 className="size-3.5" /> Toàn màn hình
                 </Button>
+
                 <Button
                   size="sm"
                   onClick={handlePrint}
-                  className="h-9 text-xs px-3.5 gap-1.5 bg-blue-600 hover:bg-blue-700 font-bold text-white shadow-xs"
+                  className="h-9 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs"
                 >
                   <Printer className="size-3.5" /> In / Tải PDF
                 </Button>
               </div>
             </div>
 
-            {/* KHUNG HIỂN THỊ PHÔI BẰNG KHEN A4 LANDSCAPE CHUẨN */}
-            <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-              {/* Header thanh công cụ của viewer */}
-              <div className="px-4 py-3 bg-muted/40 border-b flex items-center justify-between">
-                <div className="text-xs font-bold text-foreground flex items-center gap-2">
-                  <Award className="size-4 text-primary" /> Mẫu Giấy Chứng Nhận Đào Tạo (Bản Gốc Điện Tử)
+            {/* Khung hiển thị chứng chỉ thực tế */}
+            <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden space-y-0">
+              {/* Thanh điều khiển thu phóng */}
+              <div className="p-3 bg-muted/40 border-b flex items-center justify-between gap-3 text-xs">
+                <div className="font-semibold text-foreground flex items-center gap-2">
+                  <Award className="size-4 text-primary" /> Bản thể hiện Giấy chứng nhận điện tử
                 </div>
 
-                {/* Bộ điều khiển thu phóng */}
                 <div className="flex items-center bg-background rounded-lg p-0.5 border shadow-2xs">
                   <Button
                     variant="ghost"
@@ -265,13 +292,13 @@ function CertificateVerifyPage() {
                   >
                     <ZoomOut className="size-3.5" />
                   </Button>
-                  <span className="text-[11px] font-mono font-bold w-12 text-center select-none">
+                  <span className="text-[11px] font-mono font-bold w-11 text-center select-none">
                     {Math.round(scale * 100)}%
                   </span>
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => setScale((s) => Math.min(1.15, s + 0.05))}
+                    onClick={() => setScale((s) => Math.min(1.2, s + 0.05))}
                     className="h-7 w-7 rounded-md"
                     title="Phóng to"
                   >
@@ -280,8 +307,8 @@ function CertificateVerifyPage() {
                 </div>
               </div>
 
-              {/* Phôi bằng khen thực tế */}
-              <div className="p-4 md:p-6 bg-slate-200 dark:bg-slate-950 flex justify-center items-center overflow-auto shadow-inner min-h-[500px]">
+              {/* Viewport Certificate */}
+              <div className="p-4 md:p-6 bg-slate-200 dark:bg-slate-950 flex justify-center items-center overflow-auto min-h-[460px] shadow-inner">
                 <style>{buildCertPrintStyles("#0d5c91", "#b45309")}</style>
                 <div
                   className="transition-transform duration-150 origin-center flex justify-center items-center shadow-2xl rounded-sm"
@@ -296,32 +323,38 @@ function CertificateVerifyPage() {
                 />
               </div>
 
-              {/* Thông tin tra cứu điện tử chân trang */}
+              {/* Thông tin kỹ thuật xác thực số */}
               <div className="p-4 bg-muted/20 border-t grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-muted-foreground block">Đơn vị cấp phát:</span>
-                  <span className="font-semibold text-foreground">{record.tenantName || "Bệnh viện Đa khoa Trung ương Cần Thơ"}</span>
+                  <span className="text-muted-foreground block text-[11px]">Khóa học hoàn thành:</span>
+                  <strong className="text-foreground">{record.className}</strong>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">Khóa / Lớp đào tạo:</span>
-                  <span className="font-semibold text-foreground">{record.className}</span>
+                  <span className="text-muted-foreground block text-[11px]">Ngày cấp phát:</span>
+                  <strong className="text-foreground">
+                    {new Date(record.issuedAt).toLocaleDateString("vi-VN")}
+                  </strong>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">Ngày cấp văn bằng:</span>
-                  <span className="font-semibold text-foreground">{new Date(record.issuedAt).toLocaleDateString("vi-VN")}</span>
+                  <span className="text-muted-foreground block text-[11px]">Hạn hiệu lực:</span>
+                  <strong className="text-foreground">
+                    {record.expireAt
+                      ? new Date(record.expireAt).toLocaleDateString("vi-VN")
+                      : "Vô thời hạn"}
+                  </strong>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block">Mã hash xác thực SHA-256:</span>
-                  <span className="font-mono text-[10.5px] text-muted-foreground truncate block" title={record.verificationHash}>
+                  <span className="text-muted-foreground block text-[11px]">Chữ ký số băm (SHA-256):</span>
+                  <code className="font-mono text-[10px] text-muted-foreground block truncate">
                     {record.verificationHash}
-                  </span>
+                  </code>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Modal xem toàn màn hình */}
+        {/* Modal Toàn Màn Hình */}
         {certRow && (
           <CertificateTemplateDialog
             row={certRow}
@@ -330,6 +363,32 @@ function CertificateVerifyPage() {
             tenantName={record?.tenantName}
           />
         )}
+
+        {/* Chân trang liên hệ */}
+        <div className="rounded-2xl border bg-card p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
+          <div className="space-y-1">
+            <div className="font-bold text-foreground">
+              {config.hospitalName} — {config.subTitle}
+            </div>
+            <div>{config.address}</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href={`tel:${config.hotline.split("—")[0].trim()}`}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+            >
+              <Phone className="size-3" /> {config.hotline.split("—")[0].trim()}
+            </a>
+            <a
+              href={config.websiteUrl || "http://bvtwct.vn/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
+            >
+              <Globe className="size-3" /> bvtwct.vn
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );

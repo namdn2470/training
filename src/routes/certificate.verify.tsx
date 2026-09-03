@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   Ban,
   Clock,
-  HeartPulse,
   Search,
   ShieldQuestion,
   Printer,
@@ -18,7 +17,12 @@ import {
   ExternalLink,
   Copy,
   Check,
-  FileText,
+  Globe,
+  Building2,
+  Phone,
+  Mail,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { PublicPage } from "@/components/app/PublicHeader";
 import { getRepositories } from "@/data/repository-provider";
@@ -30,28 +34,32 @@ import {
   generateBulkCertificateWindow,
 } from "@/features/training/certificate-html";
 import { CertificateTemplateDialog } from "@/features/training/CertificateTemplateDialog";
+import { usePortalConfig } from "@/features/portal/portal-config";
+import { HospitalLogo } from "@/components/app/HospitalLogo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/certificate/verify")({
   head: () => ({
     meta: [
-      { title: "Tra cứu chứng nhận đào tạo — Bệnh viện Đa khoa Trung ương Cần Thơ" },
+      { title: "Tra cứu chứng nhận đào tạo y khoa — BV Đa khoa Trung ương Cần Thơ" },
       {
         name: "description",
         content:
-          "Cổng tra cứu công khai giấy chứng nhận đào tạo theo mã chứng nhận, họ tên học viên hoặc số CCCD.",
+          "Cổng tra cứu công khai và xác thực tính hợp lệ của Giấy chứng nhận Đào tạo liên tục (CME) & Thực hành khám chữa bệnh cấp bởi Bệnh viện Đa khoa Trung ương Cần Thơ (Mã cơ sở: C01.27).",
       },
       {
         property: "og:title",
-        content: "Tra cứu chứng nhận đào tạo — Bệnh viện Đa khoa Trung ương Cần Thơ",
+        content: "Tra cứu chứng nhận đào tạo y khoa — BV Đa khoa Trung ương Cần Thơ",
       },
       {
         property: "og:description",
         content:
-          "Cổng tra cứu công khai giấy chứng nhận đào tạo theo mã chứng nhận, họ tên học viên hoặc số CCCD.",
+          "Cổng tra cứu công khai và xác thực tính hợp lệ của Giấy chứng nhận Đào tạo liên tục (CME) & Thực hành khám chữa bệnh cấp bởi Bệnh viện Đa khoa Trung ương Cần Thơ.",
       },
+      { property: "og:type", content: "website" },
     ],
   }),
   component: CertificateLookupPage,
@@ -74,6 +82,7 @@ function toCertRow(v: CertificateVerification): CertRow {
 
 function CertificateLookupPage() {
   const { t } = useTranslation();
+  const config = usePortalConfig();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [selectedCert, setSelectedCert] = useState<CertificateVerification | null>(null);
@@ -167,30 +176,46 @@ function CertificateLookupPage() {
   return (
     <PublicPage>
       <div className="mx-auto w-full max-w-5xl px-4 py-8 space-y-6">
-        {/* Header cổng tra cứu */}
-        <div className="flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-xs">
-            <Award className="size-6" />
+        {/* Header cổng tra cứu với Logo Chuẩn Bệnh Viện */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-card border shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <HospitalLogo className="size-13 shrink-0 shadow-md" />
+            <div>
+              <div className="text-xs uppercase font-extrabold tracking-wider text-primary">
+                BỘ Y TẾ — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
+              </div>
+              <div className="text-sm sm:text-base font-bold text-foreground">
+                TRUNG TÂM ĐÀO TẠO & CHỈ ĐẠO TUYẾN — MÃ CƠ SỞ: C01.27
+              </div>
+              <div className="text-xs text-muted-foreground mt-0.5">
+                Cổng tra cứu & xác thực văn bằng điện tử, Giấy chứng nhận Đào tạo liên tục (CME)
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="text-base font-bold text-foreground">
-              Bệnh Viện Đa Khoa Trung Ương Cần Thơ — Cổng Đào Tạo & Chỉ Đạo Tuyến
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Tra cứu & Xác thực Giấy chứng nhận Đào tạo liên tục (CME) & Thực hành KBCB
-            </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={config.websiteUrl || "http://bvtwct.vn/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all border border-blue-500/20"
+            >
+              <Globe className="size-3.5" />
+              <span>Website bvtwct.vn</span>
+              <ExternalLink className="size-3" />
+            </a>
           </div>
         </div>
 
-        {/* Khung tìm kiếm */}
+        {/* Khung tìm kiếm chứng nhận */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
           <div>
             <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Search className="size-5 text-primary" /> Tra cứu giấy chứng nhận
+              <Search className="size-5 text-primary" /> Tra cứu giấy chứng nhận đào tạo
             </h1>
             <p className="mt-1 text-xs text-muted-foreground">
-              Nhập <strong>mã chứng nhận</strong> (VD: <code>CERT-2026...</code>), <strong>họ tên học viên</strong> hoặc{" "}
-              <strong>số CCCD/CMND</strong> để kiểm tra tính hợp lệ và xem mẫu chứng nhận gốc.
+              Nhập <strong>mã chứng nhận</strong> (VD: <code>CERT-20260830-347E9D96</code>), <strong>họ tên học viên</strong> hoặc{" "}
+              <strong>số CCCD/CMND</strong> để kiểm tra tính hợp lệ và xem mẫu phôi chứng chỉ gốc.
             </p>
           </div>
 
@@ -201,16 +226,16 @@ function CertificateLookupPage() {
               setQuery(input);
             }}
           >
-            <input
+            <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="VD: CERT-20260830-347E9D96, Nguyễn Đình Nam, 012345678901"
-              className="h-11 flex-1 rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs font-medium"
+              className="h-11 flex-1 rounded-xl text-xs font-semibold shadow-2xs"
               aria-label="Từ khóa tra cứu"
             />
             <Button
               type="submit"
-              className="h-11 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold gap-2 shadow-xs"
+              className="h-11 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold gap-2 shadow-xs"
             >
               <Search className="size-4" />
               Tra cứu
@@ -220,7 +245,7 @@ function CertificateLookupPage() {
           {/* Trạng thái đang tải / lỗi / không tìm thấy */}
           {q.isLoading && (
             <div className="py-6 text-center text-sm text-muted-foreground">
-              Đang tra cứu dữ liệu chứng nhận từ hệ thống...
+              Đang tra cứu dữ liệu chứng nhận từ hệ thống văn bằng điện tử Bệnh viện...
             </div>
           )}
           {q.isError && (
@@ -382,7 +407,7 @@ function CertificateLookupPage() {
             {/* Chân card thông tin chi tiết */}
             <div className="p-4 bg-muted/20 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted-foreground">
               <div>
-                Cơ sở đào tạo: <strong>{selectedCert.tenantName || "Bệnh viện Đa khoa Trung ương Cần Thơ (Mã C01.27)"}</strong> · Cấp ngày: <strong>{new Date(selectedCert.issuedAt).toLocaleDateString("vi-VN")}</strong>
+                Cơ sở cấp phát: <strong>{selectedCert.tenantName || "Bệnh viện Đa khoa Trung ương Cần Thơ (Mã C01.27)"}</strong> · Cấp ngày: <strong>{new Date(selectedCert.issuedAt).toLocaleDateString("vi-VN")}</strong>
               </div>
               <Link
                 to="/certificate/verify/$code"
@@ -405,10 +430,30 @@ function CertificateLookupPage() {
           />
         )}
 
-        <div className="mt-4 text-center text-xs">
-          <Link to="/auth/login" className="text-muted-foreground hover:text-foreground">
-            {t("auth.backToLogin", "Quay lại đăng nhập")}
-          </Link>
+        {/* Chân trang liên hệ */}
+        <div className="rounded-2xl border bg-card p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
+          <div className="space-y-1">
+            <div className="font-bold text-foreground">
+              {config.hospitalName} — {config.subTitle}
+            </div>
+            <div>{config.address}</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href={`tel:${config.hotline.split("—")[0].trim()}`}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+            >
+              <Phone className="size-3" /> {config.hotline.split("—")[0].trim()}
+            </a>
+            <a
+              href={config.websiteUrl || "http://bvtwct.vn/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
+            >
+              <Globe className="size-3" /> bvtwct.vn
+            </a>
+          </div>
         </div>
       </div>
     </PublicPage>
