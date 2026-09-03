@@ -163,13 +163,13 @@ export function OpenClassesPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={config.websiteUrl || "https://bvcantho.vn/"}
+                  href={config.websiteUrl || "http://bvtwct.vn/"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/30 hover:bg-blue-500/50 text-sky-200 border border-sky-400/40 text-xs font-bold transition-all shadow-xs"
                 >
                   <Globe className="size-3.5" />
-                  <span>Trang chủ bvcantho.vn</span>
+                  <span>Trang chủ bvtwct.vn</span>
                   <ExternalLink className="size-3" />
                 </a>
 
@@ -243,13 +243,13 @@ export function OpenClassesPage() {
 
               {/* NÚT ĐIỀU HƯỚNG TRANG WEB CHÍNH THỨC */}
               <a
-                href={config.websiteUrl || "https://bvcantho.vn/"}
+                href={config.websiteUrl || "http://bvtwct.vn/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all shrink-0"
               >
                 <Globe className="size-4" />
-                <span>Truy cập Website Bệnh viện (bvcantho.vn)</span>
+                <span>Truy cập Website Bệnh viện (bvtwct.vn)</span>
                 <ExternalLink className="size-3.5" />
               </a>
             </div>
@@ -753,12 +753,12 @@ export function OpenClassesPage() {
                 <Phone className="size-4" /> Hotline: {config.hotline.split("—")[0].trim()}
               </a>
               <a
-                href={config.websiteUrl || "https://bvcantho.vn/"}
+                href={config.websiteUrl || "http://bvtwct.vn/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all"
               >
-                <Globe className="size-4" /> Website bvcantho.vn <ExternalLink className="size-3.5" />
+                <Globe className="size-4" /> Website bvtwct.vn <ExternalLink className="size-3.5" />
               </a>
             </div>
           </div>

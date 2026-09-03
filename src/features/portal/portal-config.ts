@@ -32,7 +32,7 @@ export const DEFAULT_PORTAL_CONFIG: PublicPortalConfig = {
   hospitalName: "BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ",
   subTitle: "Trung Tâm Đào Tạo & Chỉ Đạo Tuyến",
   facilityCode: "Mã cơ sở đào tạo liên tục Bộ Y tế: C01.27",
-  websiteUrl: "https://bvcantho.vn/",
+  websiteUrl: "http://bvtwct.vn/",
   heroBadge: "Cơ Sở Đào Tạo Y Khoa Liên Tục Chuẩn Bộ Y Tế",
   heroTitle: "Cổng Tuyển Sinh & Đào Tạo Y Khoa Trực Tuyến",
   heroDescription:
@@ -59,7 +59,7 @@ export const DEFAULT_PORTAL_CONFIG: PublicPortalConfig = {
   primaryColor: "#0d5c91",
 };
 
-const STORAGE_KEY = "hospital_public_portal_config_v2";
+const STORAGE_KEY = "hospital_public_portal_config_v3";
 
 export function getPortalConfig(): PublicPortalConfig {
   if (typeof window === "undefined") return DEFAULT_PORTAL_CONFIG;

@@ -149,7 +149,7 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
             {/* Link Trang Chủ Bệnh Viện ĐKTW Cần Thơ */}
             <div className="pt-2 border-t border-sidebar-border">
               <a
-                href={config.websiteUrl || "https://bvcantho.vn/"}
+                href={config.websiteUrl || "http://bvtwct.vn/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 transition-colors"
@@ -271,16 +271,16 @@ function PublicTopbar({
         </div>
       </div>
 
-      {/* Direct Link to Hospital Official Portal (bvcantho.vn) */}
+      {/* Direct Link to Hospital Official Portal (bvtwct.vn) */}
       <a
-        href={config.websiteUrl || "https://bvcantho.vn/"}
+        href={config.websiteUrl || "http://bvtwct.vn/"}
         target="_blank"
         rel="noopener noreferrer"
         className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all border border-blue-500/20"
         title="Truy cập Trang chủ Bệnh viện Đa khoa Trung ương Cần Thơ"
       >
         <Globe className="size-3.5" />
-        <span>Trang chủ bvcantho.vn</span>
+        <span>Trang chủ bvtwct.vn</span>
         <ExternalLink className="size-3" />
       </a>
 
