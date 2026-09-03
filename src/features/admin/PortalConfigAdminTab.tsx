@@ -153,7 +153,7 @@ export function PortalConfigAdminTab() {
                   <Input
                     value={form.websiteUrl}
                     onChange={(e) => setForm((f) => ({ ...f, websiteUrl: e.target.value }))}
-                    placeholder="VD: https://bvtwct.vn"
+                    placeholder="VD: https://bvcantho.vn/"
                     className="h-9 text-xs font-mono font-bold text-blue-600 dark:text-blue-400"
                   />
                 </div>

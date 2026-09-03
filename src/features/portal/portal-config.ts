@@ -32,7 +32,7 @@ export const DEFAULT_PORTAL_CONFIG: PublicPortalConfig = {
   hospitalName: "BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ",
   subTitle: "Trung Tâm Đào Tạo & Chỉ Đạo Tuyến",
   facilityCode: "Mã cơ sở đào tạo liên tục Bộ Y tế: C01.27",
-  websiteUrl: "https://bvtwct.vn",
+  websiteUrl: "https://bvcantho.vn/",
   heroBadge: "Cơ Sở Đào Tạo Y Khoa Liên Tục Chuẩn Bộ Y Tế",
   heroTitle: "Cổng Tuyển Sinh & Đào Tạo Y Khoa Trực Tuyến",
   heroDescription:
