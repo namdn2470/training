@@ -15,6 +15,7 @@ import {
   FileText,
   Sliders,
   Megaphone,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,6 +32,7 @@ import {
   resetPortalConfig,
   DEFAULT_PORTAL_CONFIG,
 } from "@/features/portal/portal-config";
+import { HospitalLogo } from "@/components/app/HospitalLogo";
 
 export function PortalConfigAdminTab() {
   const [form, setForm] = useState<PublicPortalConfig>(getPortalConfig);
@@ -51,15 +53,13 @@ export function PortalConfigAdminTab() {
       {/* Header thanh công cụ */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card p-4 rounded-xl border shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
-            <Globe className="size-6" />
-          </div>
+          <HospitalLogo className="size-10 shrink-0" />
           <div>
             <h2 className="text-base font-bold text-foreground">
               Cấu Hình Cổng Tuyển Sinh & Đào Tạo Công Khai (Public Portal)
             </h2>
             <p className="text-xs text-muted-foreground">
-              Tùy biến thông tin thương hiệu bệnh viện, banner tuyển sinh, hotline, số liệu thống kê và lời giới thiệu.
+              Tùy biến thông tin thương hiệu bệnh viện, liên kết website chính thức, banner tuyển sinh, hotline, và bài giới thiệu.
             </p>
           </div>
         </div>
@@ -87,7 +87,7 @@ export function PortalConfigAdminTab() {
       <Tabs defaultValue="brand" className="space-y-4">
         <TabsList className="bg-muted/60 p-1 h-auto flex-wrap">
           <TabsTrigger value="brand" className="text-xs gap-1.5 py-1.5">
-            <Building2 className="size-3.5" /> 1. Thương hiệu & Cơ quan
+            <Building2 className="size-3.5" /> 1. Thương hiệu & Website BV
           </TabsTrigger>
           <TabsTrigger value="hero" className="text-xs gap-1.5 py-1.5">
             <Megaphone className="size-3.5" /> 2. Banner Tuyển Sinh & Thông Báo
@@ -108,10 +108,10 @@ export function PortalConfigAdminTab() {
           <Card>
             <CardHeader className="p-4 pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Building2 className="size-4 text-primary" /> Thông tin nhận diện cơ sở đào tạo y tế
+                <Building2 className="size-4 text-primary" /> Thông tin nhận diện cơ sở đào tạo y tế & Link Website
               </CardTitle>
               <CardDescription className="text-xs">
-                Hiển thị trên toàn bộ thanh tiêu đề, menu điều hướng và cổng đăng ký online.
+                Hiển thị trên toàn bộ thanh tiêu đề, logo nhận diện, chân trang và liên kết về trang chủ bệnh viện.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-4 pt-2 space-y-4">
@@ -136,13 +136,36 @@ export function PortalConfigAdminTab() {
                   />
                 </div>
 
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Mã cơ sở đào tạo liên tục Bộ Y tế cấp *</Label>
                   <Input
                     value={form.facilityCode}
                     onChange={(e) => setForm((f) => ({ ...f, facilityCode: e.target.value }))}
                     placeholder="VD: Mã cơ sở đào tạo liên tục Bộ Y tế: C01.27"
                     className="h-9 text-xs font-mono font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold flex items-center gap-1.5">
+                    <Globe className="size-3.5 text-primary" /> Link Website chính thức của Bệnh viện *
+                  </Label>
+                  <Input
+                    value={form.websiteUrl}
+                    onChange={(e) => setForm((f) => ({ ...f, websiteUrl: e.target.value }))}
+                    placeholder="VD: https://bvtwct.vn"
+                    className="h-9 text-xs font-mono font-bold text-blue-600 dark:text-blue-400"
+                  />
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label className="text-xs font-semibold">Bài viết tóm tắt giới thiệu về Bệnh viện</Label>
+                  <Textarea
+                    rows={3}
+                    value={form.hospitalOverview}
+                    onChange={(e) => setForm((f) => ({ ...f, hospitalOverview: e.target.value }))}
+                    placeholder="Nhập thông tin giới thiệu quy mô giường bệnh, trang thiết bị, các chuyên khoa mũi nhọn của Bệnh viện..."
+                    className="text-xs resize-y"
                   />
                 </div>
               </div>
@@ -376,6 +399,14 @@ export function PortalConfigAdminTab() {
             <CardContent className="p-6 bg-slate-50 dark:bg-slate-950 space-y-6">
               {/* Mini Hero Mockup */}
               <div className="rounded-2xl bg-gradient-to-br from-blue-900 via-sky-900 to-indigo-950 text-white p-6 md:p-8 space-y-4 shadow-xl border border-blue-500/20">
+                <div className="flex items-center gap-3">
+                  <HospitalLogo className="size-12 shadow-md" />
+                  <div>
+                    <div className="text-xs font-black uppercase text-sky-300">{form.hospitalName}</div>
+                    <div className="text-sm font-bold text-white">{form.subTitle}</div>
+                  </div>
+                </div>
+
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30 text-xs font-bold">
                   <Sparkles className="size-3.5 text-amber-400" />
                   {form.heroBadge}
@@ -409,28 +440,17 @@ export function PortalConfigAdminTab() {
                 )}
               </div>
 
-              {/* Thông báo Ticker */}
-              {form.bannerAnnouncement && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
-                  <Megaphone className="size-4 shrink-0 text-amber-600" />
-                  <span>{form.bannerAnnouncement}</span>
-                </div>
-              )}
-
-              {/* Mini Contact Bar */}
-              <div className="p-4 rounded-xl bg-card border shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 text-foreground font-semibold">
-                  <Building2 className="size-4 text-primary" />
-                  {form.hospitalName} — {form.subTitle}
-                </div>
-                <div className="flex items-center gap-3 text-muted-foreground text-xs">
-                  <span className="flex items-center gap-1">
-                    <Phone className="size-3 text-primary" /> {form.hotline}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Mail className="size-3 text-primary" /> {form.email}
-                  </span>
-                </div>
+              {/* Direct link mockup */}
+              <div className="p-4 rounded-xl bg-card border shadow-xs flex items-center justify-between">
+                <span className="text-xs font-semibold">Liên kết website chính thức:</span>
+                <a
+                  href={form.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1 font-mono"
+                >
+                  {form.websiteUrl} <ExternalLink className="size-3" />
+                </a>
               </div>
             </CardContent>
           </Card>

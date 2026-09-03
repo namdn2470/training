@@ -30,11 +30,15 @@ import {
   HelpCircle,
   Download,
   Info,
+  ExternalLink,
+  Globe,
+  Check,
 } from "lucide-react";
 import { PublicPage } from "@/components/app/PublicHeader";
 import { getRepositories } from "@/data/repository-provider";
 import { formatCurrencyVnd, formatDateVn } from "@/features/registration/format";
 import { usePortalConfig } from "@/features/portal/portal-config";
+import { HospitalLogo } from "@/components/app/HospitalLogo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -140,27 +144,39 @@ export function OpenClassesPage() {
           <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]" />
 
           <div className="relative mx-auto max-w-6xl space-y-6">
-            {/* Header Quốc hiệu & Mã Pháp lý Cơ sở Đào tạo */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-500/20 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="size-12 rounded-xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center text-white shrink-0 shadow-xs">
-                  <Building2 className="size-6 text-sky-300" />
-                </div>
+            {/* Header Logo Bệnh Viện & Quốc hiệu & Mã Pháp lý Cơ sở Đào tạo */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-blue-500/20 pb-4">
+              <div className="flex items-center gap-3.5">
+                <HospitalLogo className="size-14 md:size-16 shrink-0 shadow-lg" />
                 <div>
-                  <div className="text-xs uppercase font-extrabold tracking-wider text-sky-300">
+                  <div className="text-xs md:text-sm uppercase font-extrabold tracking-wider text-sky-300">
                     BỘ Y TẾ — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
                   </div>
-                  <div className="text-sm md:text-base font-bold text-white">
+                  <div className="text-sm md:text-lg font-bold text-white">
                     TRUNG TÂM ĐÀO TẠO VÀ CHỈ ĐẠO TUYẾN
+                  </div>
+                  <div className="text-[11px] text-blue-200 mt-0.5">
+                    Đơn vị hạt nhân y tế chuyên sâu vùng Đồng bằng sông Cửu Long
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={config.websiteUrl || "https://bvtwct.vn"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/30 hover:bg-blue-500/50 text-sky-200 border border-sky-400/40 text-xs font-bold transition-all shadow-xs"
+                >
+                  <Globe className="size-3.5" />
+                  <span>Trang chủ bvtwct.vn</span>
+                  <ExternalLink className="size-3" />
+                </a>
+
                 <Badge variant="outline" className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs font-bold px-3 py-1">
-                  <ShieldCheck className="size-3.5 mr-1" /> Mã Cơ Sở CME: C01.27
+                  <ShieldCheck className="size-3.5 mr-1" /> Mã CME: C01.27
                 </Badge>
-                <Badge variant="outline" className="bg-blue-500/20 text-blue-200 border-blue-400/30 text-xs font-bold px-3 py-1">
+                <Badge variant="outline" className="bg-amber-500/20 text-amber-200 border-amber-400/30 text-xs font-bold px-3 py-1">
                   <Sparkles className="size-3.5 mr-1 text-amber-400" /> Nghị Định 96/2023/NĐ-CP
                 </Badge>
               </div>
@@ -204,6 +220,68 @@ export function OpenClassesPage() {
                   {config.stat4Number || "50+"}
                 </div>
                 <div className="text-xs text-blue-200">{config.stat4Label || "Bệnh viện tuyến dưới tiếp nhận"}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= KHỐI GIỚI THIỆU BỆNH VIỆN & LINK ĐIỀU HƯỚNG TRANG CHỦ BVTWCT ================= */}
+        <section className="mx-auto max-w-6xl px-4">
+          <div className="rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-50/50 via-sky-50/30 to-card dark:from-blue-950/20 dark:via-card dark:to-card p-6 md:p-8 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <HospitalLogo className="size-12 shrink-0" />
+                <div>
+                  <h2 className="text-base md:text-lg font-black uppercase text-foreground">
+                    Về Bệnh Viện Đa Khoa Trung Ương Cần Thơ
+                  </h2>
+                  <div className="text-xs text-primary font-semibold">
+                    Cơ sở khám chữa bệnh & Đào tạo thực hành y khoa hạng I trực thuộc Bộ Y tế
+                  </div>
+                </div>
+              </div>
+
+              {/* NÚT ĐIỀU HƯỚNG TRANG WEB CHÍNH THỨC */}
+              <a
+                href={config.websiteUrl || "https://bvtwct.vn"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all shrink-0"
+              >
+                <Globe className="size-4" />
+                <span>Truy cập Website Bệnh viện (bvtwct.vn)</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+            </div>
+
+            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
+              {config.hospitalOverview ||
+                "Bệnh viện Đa khoa Trung ương Cần Thơ là bệnh viện chuyên khoa - đa khoa hạng I trực thuộc Bộ Y tế, giữ vai trò hạt nhân y tế chuyên sâu của vùng Đồng bằng sông Cửu Long với quy mô hơn 1.200 giường bệnh nội trú, hệ thống trang thiết bị chẩn đoán & điều trị tối tân (MRI 3.0T, CT 128 lát cắt, Cathlab can thiệp tim mạch, phòng mổ Hybrid...). Trung tâm Đào tạo và Chỉ đạo tuyến của Bệnh viện là cơ sở đào tạo liên tục uy tín hàng đầu, được Bộ Y tế cấp mã C01.27."}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
+                <Building2 className="size-4 text-primary shrink-0" />
+                <div>
+                  <div className="font-bold text-foreground">Quy mô 1.200+ Giường bệnh</div>
+                  <div className="text-[11px] text-muted-foreground">Hơn 40 khoa phòng lâm sàng</div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
+                <Activity className="size-4 text-emerald-600 shrink-0" />
+                <div>
+                  <div className="font-bold text-foreground">Trang thiết bị hiện đại bậc nhất</div>
+                  <div className="text-[11px] text-muted-foreground">Cathlab, MRI 3.0T, Phòng mổ Hybrid</div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-background/80 border flex items-center gap-2.5">
+                <GraduationCap className="size-4 text-purple-600 shrink-0" />
+                <div>
+                  <div className="font-bold text-foreground">Giảng viên chuyên gia đầu ngành</div>
+                  <div className="text-[11px] text-muted-foreground">Tiến sĩ, BSCKII, Thầy thuốc ưu tú</div>
+                </div>
               </div>
             </div>
           </div>
@@ -648,11 +726,12 @@ export function OpenClassesPage() {
         <section className="mx-auto max-w-6xl px-4">
           <div className="rounded-2xl border bg-card p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <div className="text-sm font-black uppercase text-foreground">
+              <div className="text-sm font-black uppercase text-foreground flex items-center gap-2">
+                <HospitalLogo className="size-6" />
                 TRUNG TÂM ĐÀO TẠO & CHỈ ĐẠO TUYẾN — BỆNH VIỆN ĐA KHOA TRUNG ƯƠNG CẦN THƠ
               </div>
               <div className="text-xs font-semibold text-primary">
-                Cơ sở đào tạo y khoa liên tục mã: <span className="font-mono">C01.27</span> (Bộ Y tế)
+                Cơ sở đào tạo y khoa liên tục mã: <span className="font-mono font-bold">C01.27</span> (Bộ Y tế)
               </div>
               <div className="text-xs text-muted-foreground space-y-1 pt-1">
                 <div className="flex items-start gap-2">
@@ -674,10 +753,12 @@ export function OpenClassesPage() {
                 <Phone className="size-4" /> Hotline: {config.hotline.split("—")[0].trim()}
               </a>
               <a
-                href={`mailto:${config.email}`}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-input bg-background hover:bg-muted text-xs font-bold shadow-2xs transition-all"
+                href={config.websiteUrl || "https://bvtwct.vn"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all"
               >
-                <Mail className="size-4" /> Gửi Email Tuyển Sinh
+                <Globe className="size-4" /> Website bvtwct.vn <ExternalLink className="size-3.5" />
               </a>
             </div>
           </div>

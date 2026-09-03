@@ -17,6 +17,9 @@ import {
   ShieldCheck,
   Building2,
   FileCheck2,
+  ExternalLink,
+  Globe,
+  Info,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -31,6 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
 import { usePortalConfig } from "@/features/portal/portal-config";
+import { HospitalLogo } from "@/components/app/HospitalLogo";
 
 const PUBLIC_MENU = [
   { to: "/dang-ky", label: "Đăng ký khóa đào tạo", icon: ClipboardList, exact: true },
@@ -48,30 +52,27 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
   const config = usePortalConfig();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hasActive = PUBLIC_MENU.some((m) => isActivePath(pathname, m.to, m.exact));
-  const [open, setOpen] = useState<boolean>(true);
 
   return (
     <>
-      {/* Brand Header */}
+      {/* Brand Header with Authentic Hospital Logo */}
       <div
         className={cn(
           "flex h-20 shrink-0 items-center border-b border-sidebar-border bg-sidebar/95 px-3 backdrop-blur",
-          collapsed ? "justify-center px-2" : "gap-2.5 px-3.5",
+          collapsed ? "justify-center px-2" : "gap-2.5 px-3",
         )}
       >
-        <Link to="/dang-ky" className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm">
-            <HeartPulse className="size-5" />
-          </div>
+        <Link to="/dang-ky" className="flex min-w-0 items-center gap-2.5 group">
+          <HospitalLogo className="size-11 shrink-0 group-hover:scale-105 transition-transform" />
           {!collapsed && (
             <div className="min-w-0 leading-tight">
               <div className="truncate text-xs font-black uppercase tracking-tight text-sidebar-foreground">
                 {config.hospitalName || "BV Đa Khoa TW Cần Thơ"}
               </div>
-              <div className="truncate text-[11px] font-semibold text-primary">
+              <div className="truncate text-[10.5px] font-bold text-primary">
                 {config.subTitle || "Trung Tâm Đào Tạo & CĐT"}
               </div>
-              <div className="truncate text-[9.5px] font-mono text-muted-foreground mt-0.5">
+              <div className="truncate text-[9px] font-mono text-muted-foreground mt-0.5">
                 {config.facilityCode || "Mã BYT: C01.27"}
               </div>
             </div>
@@ -143,6 +144,21 @@ function PublicSidebarInner({ collapsed }: { collapsed: boolean }) {
                   </Link>
                 );
               })}
+            </div>
+
+            {/* Link Trang Chủ Bệnh Viện ĐKTW Cần Thơ */}
+            <div className="pt-2 border-t border-sidebar-border">
+              <a
+                href={config.websiteUrl || "https://bvtwct.vn"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Globe className="size-3.5" /> Website Bệnh Viện
+                </span>
+                <ExternalLink className="size-3" />
+              </a>
             </div>
 
             {/* Banner hỗ trợ trong Sidebar */}
@@ -240,17 +256,33 @@ function PublicTopbar({
         {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
       </Button>
 
-      {/* Hospital Brand on Topbar */}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
+      {/* Hospital Brand & Official Link on Topbar */}
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <HospitalLogo className="size-9 shrink-0 hidden sm:block" />
         <div className="min-w-0">
           <div className="truncate text-xs md:text-sm font-black uppercase text-foreground tracking-tight">
             {config.hospitalName}
           </div>
-          <div className="truncate text-[10px] md:text-[11px] text-muted-foreground">
-            {config.subTitle} · <span className="text-primary font-semibold">{config.facilityCode}</span>
+          <div className="truncate text-[10px] md:text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <span>{config.subTitle}</span>
+            <span>·</span>
+            <span className="text-primary font-semibold">{config.facilityCode}</span>
           </div>
         </div>
       </div>
+
+      {/* Direct Link to Hospital Official Portal (bvtwct.vn) */}
+      <a
+        href={config.websiteUrl || "https://bvtwct.vn"}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all border border-blue-500/20"
+        title="Truy cập Trang chủ Bệnh viện Đa khoa Trung ương Cần Thơ"
+      >
+        <Globe className="size-3.5" />
+        <span>Trang chủ bvtwct.vn</span>
+        <ExternalLink className="size-3" />
+      </a>
 
       {/* Hotline Badge on Topbar */}
       <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
